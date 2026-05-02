@@ -109,7 +109,7 @@ NKS.mountTimeline(5);
       <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
       <div class="flow-card">
         <div class="flow-card-title">用户反馈</div>
-        <div class="flow-card-content nks-muted" style="font-size:13px;">在下方填写反馈，点击生成 V2。</div>
+        <div class="flow-card-content" style="font-size:13px;color:var(--muted);">在下方填写反馈，点击生成 V2。</div>
         <textarea class="nks-textarea" id="feedback-ta" placeholder="输入你的反馈..." maxlength="1000" style="min-height: 80px; margin-top: var(--sp-2);">${NKS.escapeHtml(feedbackPrefill || "")}</textarea>
         <div class="char-row"><span id="feedback-char">0 / 1000</span><a href="#" id="feedback-clear">清空</a></div>
         <button class="nks-btn secondary block" style="margin-top: var(--sp-2);" id="generate-v2" type="button">生成 V2（LLM）</button>
@@ -155,6 +155,22 @@ NKS.mountTimeline(5);
           iconSvg =
             '<svg class="export-icon pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><circle cx="12" cy="16" r="2"/></svg>';
           break;
+        case "ppt":
+          iconSvg =
+            '<svg class="export-icon ppt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+          break;
+        case "xiaohongshu":
+          iconSvg =
+            '<svg class="export-icon xiaohongshu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>';
+          break;
+        case "wechat":
+          iconSvg =
+            '<svg class="export-icon wechat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+          break;
+        case "zhihu":
+          iconSvg =
+            '<svg class="export-icon zhihu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+          break;
         default:
           iconSvg =
             '<svg class="export-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>';
@@ -184,8 +200,7 @@ NKS.mountTimeline(5);
   const ta = document.getElementById("feedback-ta");
   const charEl = document.getElementById("feedback-char");
   function syncChar() {
-    const n = ta.value.length;
-    charEl.textContent = n + " / 1000";
+    charEl.textContent = ta.value.length + " / 1000";
   }
   ta.addEventListener("input", syncChar);
   syncChar();
@@ -199,7 +214,7 @@ NKS.mountTimeline(5);
     const outs = result.outputs || [];
     const title =
       outs[0] && outs[0].title
-        ? "V2：" + outs[0].title.slice(0, 80)
+        ? "V2：" + String(outs[0].title).slice(0, 80)
         : "V2 优化输出";
     const summary =
       outs.length === 1
@@ -276,6 +291,7 @@ NKS.mountTimeline(5);
   document.getElementById("save-v2").addEventListener("click", function () {
     const ex = window.__lastV2Execute;
     const fb = ta.value.trim();
+    const curSt = NKS.getState();
     NKS.setState({
       feedbackSession: {
         feedback_text: fb,
@@ -286,7 +302,7 @@ NKS.mountTimeline(5);
         saved: true,
         last_execute: ex,
       },
-      demand_input: Object.assign({}, typeof st.demand_input === "object" && st.demand_input ? st.demand_input : {}, {
+      demand_input: Object.assign({}, typeof curSt.demand_input === "object" && curSt.demand_input ? curSt.demand_input : {}, {
         feedback_text: fb,
       }),
     });
