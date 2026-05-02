@@ -1,0 +1,327 @@
+.workbench-layout {
+      display: grid;
+      gap: var(--sp-4);
+    }
+
+    .top-breadcrumb {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .conclusion-section {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .conclusion-header {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .conclusion-badge {
+      width: 48px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: var(--surface);
+      font-size: 18px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .conclusion-title {
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .conclusion-subtitle {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .conclusion-reason {
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+    }
+
+    .confidence-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .comparison-section {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-3);
+    }
+
+    .comparison-card {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .comparison-card.recommended {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .comparison-card-title {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: var(--sp-2);
+    }
+
+    .comparison-card-status {
+      display: inline-block;
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: var(--sp-2);
+    }
+
+    .comparison-card-status.not-recommended {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .comparison-card-status.optional {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .comparison-card-status.recommended {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .comparison-card-reason {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .skeleton-section {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .skeleton-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: var(--sp-4);
+      align-items: start;
+    }
+
+    .skeleton-list {
+      display: grid;
+      gap: var(--sp-2);
+    }
+
+    .skeleton-item {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .skeleton-item-number {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .skeleton-item-label {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: var(--sp-1);
+    }
+
+    .skeleton-item-value {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .reference-panel {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .reference-block {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .reference-title {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: var(--sp-2);
+    }
+
+    .reference-list {
+      display: grid;
+      gap: var(--sp-1);
+    }
+
+    .reference-item {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+      padding-left: var(--sp-3);
+      position: relative;
+    }
+
+    .reference-item::before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-3) 0;
+    }
+
+    .bottom-hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-line {
+      min-height: 24px;
+    }
+
+    .context-card {
+      position: sticky;
+      top: var(--sp-4);
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .context-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .context-list {
+      display: grid;
+      gap: var(--sp-2);
+    }
+
+    .context-item {
+      display: grid;
+      gap: var(--sp-1);
+      padding: var(--sp-2) var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .context-item-label {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .context-item-value {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .context-hint {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+    }
+
+    .context-hint p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-2);
+      margin-top: var(--sp-3);
+    }
+    .metric-mini {
+      padding: var(--sp-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      background: var(--surface-2);
+    }
+    .metric-mini b {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .metric-mini span {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1100px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .skeleton-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .context-card {
+        position: static;
+      }
+    }

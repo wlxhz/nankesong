@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>企捏捏 · 启动</title>
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <link rel="stylesheet" href="./assets/shell.css" />
+  <style>
+    .wrap { max-width: 520px; margin: 0 auto; padding: 48px var(--sp-4) var(--sp-5); }
+    h1 { font-size: 26px; margin-bottom: var(--sp-2); }
+    .lead { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: var(--sp-4); }
+    .actions { display: grid; gap: var(--sp-2); }
+    .actions a {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 48px; border-radius: var(--radius);
+      font-weight: 700; text-decoration: none;
+    }
+    .hint { margin-top: var(--sp-4); font-size: 12px; color: var(--muted); line-height: 1.6; }
+    code { font-size: 12px; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="./app.html" style="text-decoration:none;color:inherit;">
+      <div class="logo">捏</div>
+      <div>企捏捏 <span class="nick">启动台</span></div>
+    </a>
+    <div class="links"><a href="./pages/landing/index.html">官网</a></div>
+  </nav>
+  <div class="wrap">
+    <h1>静态演示包</h1>
+    <p class="lead">从登录进入完整链路，或直接打开工作台 Demo。若调用大模型接口失败，请用本地 HTTP 服务打开（避免 file:// 限制）。</p>
+    <div class="actions">
+      <a class="nks-btn primary lg" href="./pages/login/index.html">登录 / 注册</a>
+      <a class="nks-btn lg" href="./pages/product-demo-hub/index.html">工作台 Demo</a>
+      <a class="nks-btn lg" href="./pages/landing/index.html">产品介绍页</a>
+    </div>
+    <p class="hint">本地预览示例：<code>python -m http.server 8080</code> 后访问 <code>http://127.0.0.1:8080/app.html</code></p>
+  </div>
+</body>
+</html>

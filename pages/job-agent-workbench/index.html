@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>岗位 Agent 工厂 · 路由与骨架</title>
+  <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+  
+</head>
+<body>
+  <div class="nks-shell">
+    <header id="nks-topbar"></header>
+
+    <main class="nks-main">
+      <aside id="nks-sidebar" class="nks-sidebar"></aside>
+
+      <section class="nks-content nks-content-tight">
+        <div class="nks-page-head">
+          <div class="nks-page-title">
+            <p class="top-breadcrumb">当前位置：路由与骨架</p>
+            <h1>系统已完成需求路由判断，并生成岗位骨架</h1>
+          </div>
+        </div>
+
+        <nav class="nks-flow-strip" aria-label="主流程">
+          <a href="../demand-diagnosis/index.html">← 需求诊断</a>
+          <span class="muted">七层骨架 · 可再次调用模型刷新</span>
+          <a href="../job-agent-workbench-prototype/index.html">进入操作台 →</a>
+        </nav>
+
+        <div class="workbench-layout">
+          <section class="nks-card conclusion-section nks-fade-up">
+            <div class="conclusion-header">
+              <div class="conclusion-badge">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+              </div>
+              <div>
+                <div class="conclusion-title">系统判断结论</div>
+                <div class="conclusion-subtitle">职位：<span id="job-position"></span></div>
+              </div>
+            </div>
+            <div class="conclusion-reason" id="judgement-reason"></div>
+            <div class="confidence-tag" id="confidence-tag"></div>
+            <div class="metric-strip" id="metric-strip"></div>
+          </section>
+
+          <section class="nks-card comparison-section nks-fade-up delay-1">
+            <h2>路由方案对比</h2>
+            <div class="comparison-grid" id="comparison-grid"></div>
+          </section>
+
+          <section class="nks-card skeleton-section nks-fade-up delay-2">
+            <h2 id="skeleton-title"></h2>
+            <div class="skeleton-layout">
+              <div class="skeleton-list" id="skeleton-list"></div>
+              <div class="reference-panel" id="reference-panel"></div>
+            </div>
+          </section>
+
+          <div class="bottom-bar">
+            <div class="bottom-hint" id="bottom-hint"></div>
+            <div class="nks-actions" style="margin-top: 0;">
+              <button class="nks-btn secondary" id="back-modify" type="button">返回修改需求</button>
+              <button class="nks-btn primary" id="enter-workbench" type="button">确认并进入员工诞生卡</button>
+            </div>
+          </div>
+          <div class="status-line nks-small" id="page-status"></div>
+        </div>
+      </section>
+
+      <aside class="nks-rail nks-fade-up delay-2">
+        <div class="nks-card">
+          <h2>当前进度</h2>
+          <div class="ctx-row"><span class="label">步骤</span><span class="value">七层骨架</span></div>
+          <div class="ctx-row"><span class="label">企业</span><span class="value" id="rail-company">—</span></div>
+        </div>
+        <div class="nks-card">
+          <h2>路由摘要</h2>
+          <div class="context-list" id="context-list"></div>
+          <p class="nks-muted" style="font-size:12px;margin-top:var(--sp-2);" id="context-hint"></p>
+        </div>
+        <a class="nks-btn primary block" href="../agent-birth-card/index.html" style="text-align:center;">跳过 · 直接看诞生卡</a>
+      </aside>
+    </main>
+
+    <footer id="nks-timeline"></footer>
+  </div>
+
+    <script src="../../assets/mock-data.js"></script>
+  <script src="../../assets/state.js"></script>
+  <script src="../../assets/llm.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

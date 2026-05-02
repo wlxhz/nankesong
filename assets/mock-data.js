@@ -206,6 +206,119 @@
     { idx: 6, q: '在使用 AI 员工过程中，贵公司的风险红线或合规要求是什么？', field: 'risk_rules' },
   ];
 
+  const ONBOARDING_LABELS = {
+    enterprise_name: '企业名称',
+    website: '官方网站',
+    industry: '所属行业',
+    main_customers: '主要客户',
+    business_goals: '业务目标',
+    risk_rules: '风险红线',
+  };
+
+  function finalizeCompany(c) {
+    var id = c.enterprise_identity;
+    id.industry_judgement = id.industry;
+    id.customer_type = id.main_customers ? id.main_customers.slice() : [];
+    id.business_goal = id.business_goals ? id.business_goals.slice() : [];
+    if (!id.status) id.status = '已生成';
+    if (!id.confidence) id.confidence = '高';
+    c.display_name = id.enterprise_name;
+    c.workspace_name = id.enterprise_name + ' · 企捏捏空间';
+    c.onboarding = {
+      eta: '约 1 分钟',
+      collected_hint: '可随时在右侧摘要中核对已填信息。',
+      questions: ONBOARDING_QUESTIONS.map(function (row) {
+        return {
+          id: row.field,
+          label: ONBOARDING_LABELS[row.field] || row.field,
+          question: row.q,
+        };
+      }),
+    };
+    c.demand_input = {
+      recommended_title: '推荐：粘贴会议纪要或需求片段',
+      sample_text: c.raw_demand && c.raw_demand.excerpt ? c.raw_demand.excerpt : '',
+      upload_title: '上传需求文档',
+      upload_hint: '支持 Word / PDF / 飞书妙记导出',
+      formats: 'Word · PDF · TXT',
+      limit: '单文件 ≤ 20MB',
+      memory_hint: '系统将结合企业库与部门库进行归类',
+      feedback_text: c.feedback && c.feedback.raw ? c.feedback.raw : '',
+    };
+    c.enterprise_library = {
+      name: '企业库',
+      description: '企业级通用资产与红线',
+      upload_hint: '拖拽或点击上传',
+      formats: 'PDF · Word · MD',
+      limit: '单文件 ≤ 20MB',
+      tags: ['产品介绍', '品牌规范', '红线'],
+    };
+    c.department_library = {
+      name: '部门库',
+      description: '部门专属模板与语料',
+      upload_hint: '拖拽或点击上传',
+      formats: 'Excel · PDF · MD',
+      limit: '单文件 ≤ 20MB',
+      tags: ['模板', '样例', '术语表'],
+    };
+    var rd = c.routing_decision;
+    rd.match_label = rd.match_label || '胜任匹配';
+    rd.match_score = rd.match_score || '92%';
+    c.route_options = [
+      { title: '在现有 Agent 下新增 workflow', status: '推荐', tone: 'recommended', reason: '与路由结论一致，改动最小。' },
+      { title: '合并到邻近岗位职责', status: '备选', tone: 'warning', reason: '需评估职责边界清晰度。' },
+      { title: '新建独立岗位 Agent', status: '不推荐', tone: 'danger', reason: '除非出现全新岗位职责，否则不建议。' },
+    ];
+    c.evidence = {
+      recognized_info: [id.enterprise_name, id.industry],
+      key_problems: c.raw_demand && c.raw_demand.excerpt ? [String(c.raw_demand.excerpt).slice(0, 120) + '…'] : [],
+      memory_refs: ['企业身份证', '部门红线', '历史样例'],
+    };
+    c.workbench_run = {
+      current_agent: rd.target_agent,
+      task: c.task_v1 && c.task_v1.input_summary ? c.task_v1.input_summary : '',
+      memory_state: '已读取企业库',
+      iteration_state: 'V2 已生成',
+    };
+    c.v1_output = {
+      title: 'V1 初稿概览',
+      summary: c.feedback && c.feedback.raw ? c.feedback.raw : '待用户反馈',
+      issues: ['语气偏营销', '部分表述需核对事实'],
+    };
+    c.v2_output = {
+      title: 'V2 优化概览',
+      summary: '已按反馈收紧语气与事实表述',
+      improvements: c.feedback && c.feedback.rules_added ? c.feedback.rules_added.slice() : [],
+    };
+    c.memory_writeback = {
+      version_from: 'V1',
+      version_to: 'V2',
+      rules: c.feedback && c.feedback.rules_added ? c.feedback.rules_added.slice() : [],
+      status: '已写入企业记忆',
+      note: '全员 Agent 下次运行自动生效',
+    };
+    c.export_options = [
+      { type: 'pdf', label: '导出 PDF', description: '含对比与审批流' },
+      { type: 'doc', label: '导出 Word', description: '便于法务留存' },
+    ];
+    var ab = c.agent_birth_card;
+    if (ab) {
+      ab.agent_id = ab.agent_id || ab.employee_id;
+      ab.status = ab.status || '已就绪';
+      ab.role = ab.role || ab.title;
+      ab.persona_line = ab.persona_line || ab.opening;
+      ab.responsibilities = ab.responsibilities || ab.tasks_i_can_do || [];
+      ab.memory_status = ab.memory_status || {
+        read_count: c.task_v1 && c.task_v1.memory_used_count ? c.task_v1.memory_used_count : 0,
+        read_items: c.task_v1 && c.task_v1.memory_used ? c.task_v1.memory_used.slice() : [],
+      };
+    }
+    return c;
+  }
+
+  finalizeCompany(HONGKE);
+  finalizeCompany(LONGXIA);
+
   window.DEMO_DATA = {
     hongke: HONGKE,
     longxia: LONGXIA,

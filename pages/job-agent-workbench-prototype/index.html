@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>岗位 Agent 工厂 · 路由与骨架</title>
+  <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+  
+</head>
+<body>
+  <div class="nks-shell">
+    <header id="nks-topbar"></header>
+    <main class="nks-main">
+      <aside id="nks-sidebar" class="nks-sidebar"></aside>
+
+      <section class="nks-content nks-content-tight">
+        <!-- 需求输入 -->
+        <div class="nks-card page-section" id="demand-section">
+          <div class="section-header">
+            <div class="section-title">
+              <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <h2>输入岗位需求</h2>
+            </div>
+          </div>
+          <div class="demand-input-wrapper">
+            <textarea id="demand-input" class="nks-textarea" style="min-height:140px;"
+              placeholder="粘贴会议记录、岗位描述，或直接描述需求…"></textarea>
+            <span class="char-count"><span id="char-count">0</span> 字</span>
+          </div>
+          <div class="input-actions">
+            <button class="upload-btn" onclick="handleFileUpload()">
+              <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              上传材料
+            </button>
+            <button class="upload-btn" onclick="fillDemo()">
+              <svg class="icon-svg sm" viewBox="0 0 24 24"><rect x="9" y="11" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              填入 Demo 需求
+            </button>
+          </div>
+          <button class="nks-btn primary lg block mt-3" id="diagnose-btn" onclick="handleDiagnose()">
+            <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            开始诊断
+          </button>
+        </div>
+
+        <!-- 路由决策 -->
+        <div class="nks-card page-section" id="route-section" style="display:none;">
+          <div class="section-header">
+            <div class="section-title">
+              <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polygon points="12 6 16 12 12 18 8 12"></polygon></svg>
+              <h2>需求路由判断</h2>
+            </div>
+            <span class="nks-tag primary">智能判断</span>
+          </div>
+          <div class="route-section">
+            <div class="route-main-card nks-fade-up">
+              <span class="route-badge">
+                <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M19 21V5c0-1.1-.9-2-2-2H7c-1.1 0-2 .9-2 2v16m14 0H3"></path></svg>
+                归入现有 Agent
+              </span>
+              <div class="route-agent-name" id="route-agent-name">—</div>
+              <div class="route-handling" id="route-handling">—</div>
+              <div class="route-reason" id="route-reason">—</div>
+            </div>
+            <div class="route-sub-cards">
+              <div class="route-sub-card nks-fade-up delay-1">
+                <div class="sub-card-label">企业类型</div>
+                <div class="sub-card-value" id="company-type">—</div>
+              </div>
+              <div class="route-sub-card nks-fade-up delay-2">
+                <div class="sub-card-label">推荐岗位</div>
+                <div class="sub-card-value" id="recommended-role">—</div>
+              </div>
+              <div class="route-sub-card nks-fade-up delay-3">
+                <div class="sub-card-label">痛点类型</div>
+                <div class="sub-card-value" id="pain-type">—</div>
+              </div>
+              <div class="route-sub-card nks-fade-up delay-4" id="existing-agent-card">
+                <div class="sub-card-label">复用已有员工</div>
+                <div class="route-existing" id="existing-agent-box" style="display:none;">
+                  <div class="avatar-sm" id="existing-avatar">员</div>
+                  <div>
+                    <div class="sub-card-value" id="existing-agent-name">—</div>
+                    <div style="font-size:13px;color:var(--muted);" id="existing-agent-meta">—</div>
+                  </div>
+                </div>
+                <div class="sub-card-value empty" id="existing-agent-fallback">暂无复用员工</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 诊断指标 -->
+        <div class="nks-card page-section" id="metrics-section" style="display:none;">
+          <div class="section-header">
+            <div class="section-title">
+              <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <h2>核心指标</h2>
+            </div>
+          </div>
+          <div class="metrics-grid" id="metrics-grid"></div>
+          <div class="automation-split mt-4">
+            <div class="split-card success">
+              <div class="split-card-header">
+                <div class="icon-circle"><svg class="icon-svg sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                <span class="split-card-title">可自动化环节</span>
+              </div>
+              <ul class="split-list" id="automatable-list"></ul>
+            </div>
+            <div class="split-card danger">
+              <div class="split-card-header">
+                <div class="icon-circle"><svg class="icon-svg sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></div>
+                <span class="split-card-title">需人工复核</span>
+              </div>
+              <ul class="split-list" id="requires-human-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 七层骨架 -->
+        <div class="nks-card page-section" id="skeleton-section" style="display:none;">
+          <div class="section-header">
+            <div class="section-title">
+              <svg class="icon-svg" viewBox="0 0 24 24"><rect x="15" y="3" width="3" height="18"></rect><rect x="9" y="9" width="3" height="12"></rect><rect x="3" y="15" width="3" height="6"></rect></svg>
+              <h2>七层岗位骨架</h2>
+            </div>
+            <span class="nks-tag">岗位 Agent 能力边界定义</span>
+          </div>
+          <div class="skeleton-section">
+            <div class="skeleton-grid" id="skeleton-grid"></div>
+          </div>
+          <div class="main-action flex justify-between items-center">
+            <div class="flex items-center gap-2" id="memory-pill-container">
+              <div class="nks-memory-pill">—</div>
+            </div>
+            <button class="nks-btn primary lg" onclick="handleConfirm()">
+              <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              确认骨架，生成 Agent
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="nks-rail">
+        <div class="nks-card">
+          <h2>当前进度</h2>
+          <div class="ctx-row"><span class="label">步骤</span><span class="value">执行工作台</span></div>
+          <div class="ctx-row"><span class="label">企业</span><span class="value" id="ctx-company">—</span></div>
+          <div class="ctx-row"><span class="label">行业</span><span class="value" id="ctx-industry">—</span></div>
+          <div class="ctx-row"><span class="label">已有 Agent</span><span class="value" id="ctx-agents">—</span></div>
+          <div class="ctx-row"><span class="label">企业记忆</span><span class="value" id="ctx-memory">—</span></div>
+        </div>
+        <div class="nks-card">
+          <h2>诊断进度</h2>
+          <div class="flex justify-between items-center mb-1">
+            <span style="font-size:13px;color:var(--muted);">需求理解</span>
+            <span style="font-size:13px;" id="progress-demand">0%</span>
+          </div>
+          <div class="nks-progress"><div class="bar" id="progress-bar" style="width:0%;"></div></div>
+        </div>
+        <nav class="nks-flow-strip" style="border:none;padding:0;background:transparent;">
+          <a href="../demand-diagnosis/index.html">← 诊断页</a>
+          <a href="../ai-employee-roster/index.html">员工仓库 →</a>
+        </nav>
+      </aside>
+    </main>
+
+    <footer id="nks-timeline"></footer>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loading">
+      <div class="loading-spinner"></div>
+      <div class="loading-text" id="loading-text">系统正在分析需求…</div>
+    </div>
+  </div>
+
+    <script src="../../assets/llm-config.js"></script>
+  <script src="../../assets/llm.js"></script>
+  <script src="../../assets/mock-data.js"></script>
+  <script src="../../assets/state.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

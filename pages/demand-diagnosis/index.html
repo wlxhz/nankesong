@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentry · 需求诊断与编制判断</title>
+  <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+  
+</head>
+<body>
+  <div class="nks-shell" id="app">
+    <main class="diagnosis-main">
+      <aside class="nks-card flat">
+        <div class="nks-stepnav">
+          <div class="item">
+            <span class="n">1</span>
+            <div>
+              <div class="title">企业资料</div>
+              <div class="sub">企业与部门资料已接入</div>
+            </div>
+          </div>
+          <div class="item">
+            <span class="n">2</span>
+            <div>
+              <div class="title">岗位需求</div>
+              <div class="sub">读取混乱需求材料</div>
+            </div>
+          </div>
+          <div class="item active">
+            <span class="n">3</span>
+            <div>
+              <div class="title">需求诊断</div>
+              <div class="sub">判断复用、加流程或新建</div>
+            </div>
+          </div>
+          <div class="item">
+            <span class="n">4</span>
+            <div>
+              <div class="title">员工入职</div>
+              <div class="sub">生成可确认的 AI 员工卡</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="stack">
+        <div class="page-head">
+          <div>
+            <h1>需求诊断与编制判断</h1>
+            <p>先判断这个需求应该交给谁，再决定是复用已有 Agent、加一个 workflow，还是新建岗位 Agent。</p>
+          </div>
+          <div class="head-actions">
+            <button class="nks-btn" id="rerunBtn" type="button">重新诊断</button>
+          </div>
+        </div>
+
+        <article class="nks-card demand-card nks-fade-up">
+          <div>
+            <div class="section-title">
+              <h2 id="demandTitle">岗位需求材料</h2>
+              <span class="nks-tag muted">原始输入</span>
+            </div>
+            <div class="quote-box" id="demandExcerpt"></div>
+          </div>
+          <div>
+            <div class="section-title">
+              <h2>已读取</h2>
+            </div>
+            <div class="source-list" id="sourceList"></div>
+          </div>
+        </article>
+
+        <article class="route-hero nks-fade-up delay-1" id="routeHero">
+          <div class="route-banner">
+            <div>
+              <small>Routing Decision</small>
+              <h2 id="decisionHeadline">正在生成判断</h2>
+            </div>
+            <span class="status-pill" id="statusPill">可确认</span>
+          </div>
+          <div class="route-body">
+            <div class="reason-card">
+              <div class="section-title">
+                <h2>系统判断</h2>
+                <span class="nks-tag" id="decisionTag">—</span>
+              </div>
+              <div class="decision-list" id="decisionList"></div>
+            </div>
+            <div class="reason-card">
+              <div class="section-title">
+                <h2>下一步会生成什么</h2>
+              </div>
+              <p id="nextStepText" class="muted"></p>
+              <div class="loading-row" id="loadingRow">
+                <span class="spinner"></span>
+                <span>调用诊断节点中，失败会自动回退演示数据</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="nks-card nks-fade-up delay-2">
+          <div class="section-title">
+            <div>
+              <h2>价值指标</h2>
+              <p class="muted">这里只放能被业务复核的代理指标，不放虚的“专业度百分比”。</p>
+            </div>
+          </div>
+          <div class="metric-grid" id="metricGrid"></div>
+        </article>
+
+        <article class="nks-card nks-fade-up delay-3">
+          <div class="section-title">
+            <div>
+              <h2>七层岗位骨架</h2>
+              <p class="muted">确认后，这七项会进入员工卡和工作台，成为这个 AI 员工的工作说明书。</p>
+            </div>
+          </div>
+          <div class="skeleton-grid" id="skeletonGrid"></div>
+        </article>
+      </section>
+
+      <aside class="side-stack">
+        <div class="nks-card">
+          <div class="section-title">
+            <h2>企业 AI 员工编制</h2>
+            <span class="nks-tag muted">防止泛滥</span>
+          </div>
+          <div class="roster-mini" id="rosterMini"></div>
+        </div>
+
+        <div class="nks-card">
+          <div class="section-title">
+            <h2>企业记忆读取</h2>
+            <span class="nks-tag success" id="memoryCount">—</span>
+          </div>
+          <div class="memory-line" id="memoryLine"></div>
+        </div>
+
+        <div class="nks-card">
+          <div class="section-title">
+            <h2>接到员工卡</h2>
+          </div>
+          <p class="muted">点击确认后，会把本页诊断结果写入全局状态，并带着入职动效进入 AI 员工确认页。</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="bottom-confirm">
+      <div>
+        <h3 id="bottomTitle">确认后进入路由与骨架工作台</h3>
+        <p id="bottomHint">下一步会带着本页诊断结果进入工作台，确认岗位骨架后再生成员工卡。</p>
+      </div>
+      <div class="footer-actions">
+        <a class="nks-btn" href="../enterprise-memory/index.html">← 企业记忆</a>
+        <a class="nks-btn" href="../product-demo-hub/index.html">工作台首页</a>
+        <button class="nks-btn primary lg" id="confirmBtn" type="button">确认并生成员工卡 →</button>
+      </div>
+    </footer>
+  </div>
+
+    <script src="../../assets/llm-config.js"></script>
+  <script src="../../assets/mock-data.js"></script>
+  <script src="../../assets/state.js"></script>
+  <script src="../../assets/llm.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

@@ -74,8 +74,8 @@
     host.className = 'nks-topbar';
     host.innerHTML = `
       <div class="nks-brand">
-        <div class="logo">A</div>
-        <div>Agentry <span style="color:var(--muted);font-weight:400;font-size:13px;margin-left:4px;">企捏捏</span></div>
+        <div class="logo">捏</div>
+        <div>企捏捏 <span style="color:var(--muted);font-weight:400;font-size:13px;margin-left:4px;">Agentry</span></div>
       </div>
       <div class="nks-topbar-right">
         <span id="nks-company-switch"></span>
@@ -98,6 +98,73 @@
     { n: 5, label: '进入工作台执行' },
     { n: 6, label: '反馈后持续迭代' },
   ];
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  let toastTimer;
+  function toast(message, kind) {
+    let el = document.getElementById('nks-toast-host');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'nks-toast-host';
+      document.body.appendChild(el);
+    }
+    el.className = 'show nks-toast-' + (kind === 'error' ? 'error' : kind === 'success' ? 'success' : 'info');
+    el.textContent = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 2400);
+  }
+
+  const SIDEBAR_STEPS = [
+    { n: 1, label: '认知与空间', href: '../company-onboarding/index.html' },
+    { n: 2, label: '企业记忆', href: '../enterprise-memory/index.html' },
+    { n: 3, label: '需求诊断', href: '../demand-diagnosis/index.html' },
+    { n: 4, label: '执行工作台', href: '../job-agent-workbench-prototype/index.html' },
+    { n: 5, label: '员工仓库', href: '../ai-employee-roster/index.html' },
+    { n: 6, label: '反馈迭代', href: '../feedback-evolution/index.html' },
+  ];
+
+  function mountSidebar(activeStep) {
+    const el = document.getElementById('nks-sidebar');
+    if (!el) return;
+    el.className = 'nks-sidebar';
+    el.innerHTML =
+      '<div class="nks-sidebar-inner">' +
+      SIDEBAR_STEPS.map(function (s) {
+        var active = s.n === activeStep ? ' active' : '';
+        return (
+          '<a class="nks-sidebar-step' +
+          active +
+          '" href="' +
+          s.href +
+          '"><span class="num">' +
+          s.n +
+          '</span><span class="lbl">' +
+          s.label +
+          '</span></a>'
+        );
+      }).join('') +
+      '</div>';
+  }
+
+  function setButtonLoading(button, text) {
+    var orig = button.textContent;
+    button.disabled = true;
+    button.textContent = text;
+    return function restore(t) {
+      button.disabled = false;
+      button.textContent = t != null ? t : orig;
+    };
+  }
+
   function mountTimeline(activeIndex) {
     let host = document.getElementById('nks-timeline');
     if (!host) {
@@ -117,5 +184,6 @@
     getState, setState,
     getCompany, switchCompany, getCompanyData,
     mountTopbar, mountCompanySwitch, mountTimeline,
+    escapeHtml, toast, mountSidebar, setButtonLoading,
   };
 })();

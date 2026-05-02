@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>岗位 Agent 工厂 · 执行与进化</title>
+  <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+  
+</head>
+<body>
+  <div class="nks-shell">
+    <header id="nks-topbar"></header>
+
+    <main class="nks-main">
+      <aside id="nks-sidebar" class="nks-sidebar"></aside>
+
+      <section class="nks-content nks-content-tight">
+        <div class="nks-page-head">
+          <div class="nks-page-title">
+            <p class="top-breadcrumb">当前步骤：执行与进化</p>
+            <h1>Agent 已生成 V1，可通过反馈进化为 V2</h1>
+            <p>用户反馈被提炼为企业记忆，并写回企业记忆，让下次输出更符合企业要求。</p>
+          </div>
+        </div>
+
+        <nav class="nks-flow-strip" aria-label="主流程">
+          <a href="../job-agent-workbench-prototype/index.html">← 工作台</a>
+          <span class="muted">反馈 → V2 → 写回记忆</span>
+          <a href="../enterprise-memory/index.html">企业记忆 →</a>
+        </nav>
+
+        <div class="evolution-layout">
+          <div class="status-bar nks-fade-up" id="status-bar"></div>
+
+          <div class="evolution-flow nks-fade-up delay-1" id="evolution-flow"></div>
+
+          <section class="nks-card export-section nks-fade-up delay-2">
+            <h2>导出结果</h2>
+            <div class="export-grid" id="export-grid"></div>
+          </section>
+
+          <div class="bottom-bar">
+            <div class="bottom-hint" id="bottom-hint"></div>
+            <div class="nks-actions" style="margin-top: 0;">
+              <button class="nks-btn secondary" id="back-workbench" type="button">返回工作台</button>
+              <button class="nks-btn primary" id="save-v2" type="button">保存 V2 并写回企业记忆</button>
+            </div>
+          </div>
+          <div class="status-line nks-small" id="page-status"></div>
+        </div>
+      </section>
+
+      <aside class="nks-rail nks-fade-up delay-2">
+        <div class="nks-card">
+          <h2>上下文</h2>
+          <div id="context-list"></div>
+        </div>
+        <div class="nks-card">
+          <h2>提示</h2>
+          <p class="nks-muted" style="font-size:12px;line-height:1.5;margin:0;" id="context-hint"></p>
+        </div>
+      </aside>
+    </main>
+
+    <footer id="nks-timeline"></footer>
+  </div>
+
+    <script src="../../assets/llm-config.js"></script>
+  <script src="../../assets/mock-data.js"></script>
+  <script src="../../assets/state.js"></script>
+  <script src="../../assets/llm.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>
