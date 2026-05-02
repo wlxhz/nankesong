@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>岗位 Agent 工厂 · 路由与骨架</title>
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <style>
+    .workbench-layout {
+      display: grid;
+      gap: var(--sp-4);
+    }
+
+    .top-breadcrumb {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .conclusion-section {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .conclusion-header {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .conclusion-badge {
+      width: 48px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: var(--surface);
+      font-size: 18px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .conclusion-title {
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .conclusion-subtitle {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .conclusion-reason {
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+    }
+
+    .confidence-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .comparison-section {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-3);
+    }
+
+    .comparison-card {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .comparison-card.recommended {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .comparison-card-title {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: var(--sp-2);
+    }
+
+    .comparison-card-status {
+      display: inline-block;
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: var(--sp-2);
+    }
+
+    .comparison-card-status.not-recommended {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .comparison-card-status.optional {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .comparison-card-status.recommended {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .comparison-card-reason {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .skeleton-section {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .skeleton-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: var(--sp-4);
+      align-items: start;
+    }
+
+    .skeleton-list {
+      display: grid;
+      gap: var(--sp-2);
+    }
+
+    .skeleton-item {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .skeleton-item-number {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .skeleton-item-label {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: var(--sp-1);
+    }
+
+    .skeleton-item-value {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .reference-panel {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .reference-block {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .reference-title {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: var(--sp-2);
+    }
+
+    .reference-list {
+      display: grid;
+      gap: var(--sp-1);
+    }
+
+    .reference-item {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+      padding-left: var(--sp-3);
+      position: relative;
+    }
+
+    .reference-item::before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-3) 0;
+    }
+
+    .bottom-hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-line {
+      min-height: 24px;
+    }
+
+    .context-card {
+      position: sticky;
+      top: var(--sp-4);
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .context-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .context-list {
+      display: grid;
+      gap: var(--sp-2);
+    }
+
+    .context-item {
+      display: grid;
+      gap: var(--sp-1);
+      padding: var(--sp-2) var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .context-item-label {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .context-item-value {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .context-hint {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+    }
+
+    .context-hint p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1100px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .skeleton-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .context-card {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="nks-shell">
+    <header id="nks-topbar"></header>
+
+    <main class="nks-main">
+      <aside id="nks-sidebar" class="nks-sidebar"></aside>
+
+      <section class="nks-content">
+        <div class="nks-page-head">
+          <div class="nks-page-title">
+            <p class="top-breadcrumb">当前位置：路由与骨架</p>
+            <h1>系统已完成需求路由判断，并生成岗位骨架</h1>
+          </div>
+        </div>
+
+        <div class="workbench-layout">
+          <section class="nks-card conclusion-section nks-fade-up">
+            <div class="conclusion-header">
+              <div class="conclusion-badge">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+              </div>
+              <div>
+                <div class="conclusion-title">系统判断结论</div>
+                <div class="conclusion-subtitle">职位：<span id="job-position"></span></div>
+              </div>
+            </div>
+            <div class="conclusion-reason" id="judgement-reason"></div>
+            <div class="confidence-tag" id="confidence-tag"></div>
+          </section>
+
+          <section class="nks-card comparison-section nks-fade-up delay-1">
+            <h2>路由方案对比</h2>
+            <div class="comparison-grid" id="comparison-grid"></div>
+          </section>
+
+          <section class="nks-card skeleton-section nks-fade-up delay-2">
+            <h2 id="skeleton-title"></h2>
+            <div class="skeleton-layout">
+              <div class="skeleton-list" id="skeleton-list"></div>
+              <div class="reference-panel" id="reference-panel"></div>
+            </div>
+          </section>
+
+          <div class="bottom-bar">
+            <div class="bottom-hint" id="bottom-hint"></div>
+            <div class="nks-actions" style="margin-top: 0;">
+              <button class="nks-btn secondary" id="back-modify" type="button">返回修改需求</button>
+              <button class="nks-btn primary" id="enter-workbench" type="button">进入执行工作台</button>
+            </div>
+          </div>
+          <div class="status-line nks-small" id="page-status"></div>
+        </div>
+      </section>
+
+      <aside class="nks-card context-card nks-fade-up delay-2">
+        <div class="context-header">
+          <h2>判断依据与企业记忆引用</h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </div>
+        <div class="context-list" id="context-list"></div>
+        <div class="context-hint">
+          <p id="context-hint"></p>
+        </div>
+      </aside>
+    </main>
+
+    <footer id="nks-timeline"></footer>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/state.js"></script>
+  <script src="./assets/llm.js"></script>
+  <script>
+    NKS.mountTopbar({ user: "张小北" });
+    NKS.mountSidebar(3);
+    NKS.mountTimeline(3);
+
+    const data = NKS.getCompanyData();
+    const routing = data.routing_decision || {};
+    const routeOptions = data.route_options || [];
+    const skeleton = data.seven_skeleton || [];
+    const evidence = data.evidence || {};
+    const metrics = data.diagnosis_metrics || [];
+
+    document.getElementById("job-position").textContent = routing.target_agent || "待判断";
+    document.getElementById("judgement-reason").textContent = routing.reason || "";
+    document.getElementById("confidence-tag").textContent = `${routing.match_label || "胜任匹配"} ${routing.match_score || "待补"}`;
+
+    const comparisonGrid = document.getElementById("comparison-grid");
+    comparisonGrid.innerHTML = routeOptions.map((option) => `
+      <div class="comparison-card ${option.status === '推荐' ? 'recommended' : ''}">
+        <div class="comparison-card-title">${NKS.escapeHtml(option.title)}</div>
+        <span class="comparison-card-status ${option.tone === 'danger' ? 'not-recommended' : option.tone === 'warning' ? 'optional' : 'recommended'}">${NKS.escapeHtml(option.status)}</span>
+        <div class="comparison-card-reason">${NKS.escapeHtml(option.reason)}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("skeleton-title").textContent = `${routing.target_agent || "岗位"} 岗位骨架（七层）`;
+
+    const skeletonList = document.getElementById("skeleton-list");
+    skeletonList.innerHTML = skeleton.map((layer) => `
+      <div class="skeleton-item">
+        <span class="skeleton-item-number">${layer.idx}</span>
+        <div>
+          <div class="skeleton-item-label">${NKS.escapeHtml(layer.title)}</div>
+          <div class="skeleton-item-value">${(layer.items || []).map((item) => NKS.escapeHtml(item)).join(" → ")}</div>
+        </div>
+      </div>
+    `).join("");
+
+    const referencePanel = document.getElementById("reference-panel");
+    referencePanel.innerHTML = `
+      <div class="reference-block">
+        <div class="reference-title">识别到的企业信息</div>
+        <div class="reference-list">
+          ${(evidence.recognized_info || []).map((item) => `<div class="reference-item">${NKS.escapeHtml(item)}</div>`).join("")}
+        </div>
+      </div>
+      <div class="reference-block">
+        <div class="reference-title">识别到的关键问题</div>
+        <div class="reference-list">
+          ${(evidence.key_problems || []).map((item) => `<div class="reference-item">${NKS.escapeHtml(item)}</div>`).join("")}
+        </div>
+      </div>
+      <div class="reference-block">
+        <div class="reference-title">企业记忆引用</div>
+        <div class="reference-list">
+          ${(evidence.memory_refs || []).map((item) => `<div class="reference-item">${NKS.escapeHtml(item)}</div>`).join("")}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("bottom-hint").textContent = "确认岗位骨架后，将进入可执行的 Agent 工作台";
+
+    const contextList = document.getElementById("context-list");
+    contextList.innerHTML = `
+      <div class="context-item">
+        <div class="context-item-label">企业名称</div>
+        <div class="context-item-value">${NKS.escapeHtml(data.display_name || "")}</div>
+      </div>
+      <div class="context-item">
+        <div class="context-item-label">目标岗位</div>
+        <div class="context-item-value">${NKS.escapeHtml(routing.target_agent || "待判断")}</div>
+      </div>
+      <div class="context-item">
+        <div class="context-item-label">匹配度</div>
+        <div class="context-item-value">${NKS.escapeHtml(routing.match_score || "待补")}</div>
+      </div>
+    `;
+    document.getElementById("context-hint").textContent = "确认岗位骨架后，将进入 Agent 员工配置页";
+
+    document.getElementById("back-modify").addEventListener("click", function () {
+      window.location.href = "./enterprise-memory.html";
+    });
+
+    document.getElementById("enter-workbench").addEventListener("click", function () {
+      const status = document.getElementById("page-status");
+      status.textContent = "正在进入 Agent 员工配置页...";
+      NKS.toast("正在进入 Agent 员工配置页", "success");
+      window.setTimeout(function () {
+        window.location.href = "./agent-employee.html";
+      }, 520);
+    });
+  </script>
+</body>
+</html>

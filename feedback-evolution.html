@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>岗位 Agent 工厂 · 执行与进化</title>
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <style>
+    .evolution-layout {
+      display: grid;
+      gap: var(--sp-4);
+    }
+
+    .top-breadcrumb {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--sp-3);
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .status-item {
+      display: grid;
+      gap: var(--sp-1);
+    }
+
+    .status-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-value {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .status-value.success {
+      color: var(--success);
+    }
+
+    .evolution-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--sp-3);
+      align-items: start;
+    }
+
+    .flow-card {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .flow-card-title {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: var(--sp-2);
+    }
+
+    .flow-card-content {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .flow-card-content strong {
+      color: var(--ink);
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .flow-arrow svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+      margin-top: var(--sp-2);
+    }
+
+    .tag {
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag.warning {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .tag.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .tag.info {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .checklist {
+      display: grid;
+      gap: var(--sp-1);
+      margin-top: var(--sp-2);
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .checklist-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--success);
+      flex: 0 0 auto;
+    }
+
+    .char-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: var(--sp-1);
+    }
+
+    .char-row a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .memory-block {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .memory-title {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: var(--sp-2);
+    }
+
+    .memory-list {
+      display: grid;
+      gap: var(--sp-1);
+    }
+
+    .memory-item {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .memory-item-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .memory-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: var(--sp-2);
+    }
+
+    .export-section {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--sp-3);
+    }
+
+    .export-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-2);
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .export-card:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .export-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .export-icon.word {
+      color: #2b579a;
+    }
+
+    .export-icon.pdf {
+      color: #e74c3c;
+    }
+
+    .export-icon.ppt {
+      color: #d35400;
+    }
+
+    .export-icon.xiaohongshu {
+      color: #ff2442;
+    }
+
+    .export-icon.wechat {
+      color: #07c160;
+    }
+
+    .export-icon.zhihu {
+      color: #0066ff;
+    }
+
+    .export-label {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .export-sublabel {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-3) 0;
+    }
+
+    .bottom-hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-line {
+      min-height: 24px;
+    }
+
+    .context-card {
+      position: sticky;
+      top: var(--sp-4);
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .context-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .context-list {
+      display: grid;
+      gap: var(--sp-2);
+    }
+
+    .context-item {
+      display: grid;
+      gap: var(--sp-1);
+      padding: var(--sp-2) var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .context-item-label {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .context-item-value {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .context-hint {
+      padding: var(--sp-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+    }
+
+    .context-hint p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1100px) {
+      .status-bar,
+      .evolution-flow,
+      .export-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-arrow {
+        transform: rotate(90deg);
+      }
+
+      .context-card {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="nks-shell">
+    <header id="nks-topbar"></header>
+
+    <main class="nks-main">
+      <aside id="nks-sidebar" class="nks-sidebar"></aside>
+
+      <section class="nks-content">
+        <div class="nks-page-head">
+          <div class="nks-page-title">
+            <p class="top-breadcrumb">当前步骤：执行与进化</p>
+            <h1>Agent 已生成 V1，可通过反馈进化为 V2</h1>
+            <p>用户反馈被提炼为企业记忆，并写回企业记忆，让下次输出更符合企业要求。</p>
+          </div>
+        </div>
+
+        <div class="evolution-layout">
+          <div class="status-bar nks-fade-up" id="status-bar"></div>
+
+          <div class="evolution-flow nks-fade-up delay-1" id="evolution-flow"></div>
+
+          <section class="nks-card export-section nks-fade-up delay-2">
+            <h2>导出结果</h2>
+            <div class="export-grid" id="export-grid"></div>
+          </section>
+
+          <div class="bottom-bar">
+            <div class="bottom-hint" id="bottom-hint"></div>
+            <div class="nks-actions" style="margin-top: 0;">
+              <button class="nks-btn secondary" id="back-workbench" type="button">返回工作台</button>
+              <button class="nks-btn primary" id="save-v2" type="button">保存 V2 并写回企业记忆</button>
+            </div>
+          </div>
+          <div class="status-line nks-small" id="page-status"></div>
+        </div>
+      </section>
+
+      <aside class="nks-card context-card nks-fade-up delay-2">
+        <div class="context-header">
+          <h2>判断依据与企业记忆引用</h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </div>
+        <div class="context-list" id="context-list"></div>
+        <div class="context-hint">
+          <p id="context-hint"></p>
+        </div>
+      </aside>
+    </main>
+
+    <footer id="nks-timeline"></footer>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/state.js"></script>
+  <script>
+    NKS.mountTopbar({ user: "张小北" });
+    NKS.mountSidebar(5);
+    NKS.mountTimeline(5);
+
+    const data = NKS.getCompanyData();
+    const workbench = data.workbench_run || {};
+    const v1 = data.v1_output || {};
+    const v2 = data.v2_output || {};
+    const feedback = data.demand_input?.feedback_text || "";
+    const memory = data.memory_writeback || {};
+    const exportOptions = data.export_options || [];
+
+    const statusBar = document.getElementById("status-bar");
+    statusBar.innerHTML = `
+      <div class="status-item">
+        <div class="status-label">当前 Agent</div>
+        <div class="status-value">${NKS.escapeHtml(workbench.current_agent || "待补")}</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">任务</div>
+        <div class="status-value">${NKS.escapeHtml(workbench.task || "待补")}</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">记忆状态</div>
+        <div class="status-value">${NKS.escapeHtml(workbench.memory_state || "待补")}</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">迭代状态</div>
+        <div class="status-value success">${NKS.escapeHtml(workbench.iteration_state || "待补")}</div>
+      </div>
+    `;
+
+    const evolutionFlow = document.getElementById("evolution-flow");
+    evolutionFlow.innerHTML = `
+      <div class="flow-card">
+        <div class="flow-card-title">V1 初稿</div>
+        <div class="flow-card-content">
+          <strong>${NKS.escapeHtml(v1.title || "")}</strong><br/>
+          ${NKS.escapeHtml(v1.summary || "")}
+        </div>
+        <div class="tags-row">
+          ${(v1.issues || []).map((issue) => `<span class="tag warning">${NKS.escapeHtml(issue)}</span>`).join("")}
+        </div>
+      </div>
+      <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+      <div class="flow-card">
+        <div class="flow-card-title">用户反馈</div>
+        <div class="flow-card-content">${NKS.escapeHtml(feedback || "")}</div>
+        <textarea class="nks-textarea" placeholder="输入你的反馈..." maxlength="1000" style="min-height: 80px; margin-top: var(--sp-2);"></textarea>
+        <div class="char-row"><span>0 / 1000</span><a href="#">清空</a></div>
+        <button class="nks-btn secondary block" style="margin-top: var(--sp-2);" id="generate-v2">生成 V2</button>
+      </div>
+      <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+      <div class="flow-card">
+        <div class="flow-card-title">V2 优化后</div>
+        <div class="flow-card-content">
+          <strong>${NKS.escapeHtml(v2.title || "")}</strong><br/>
+          ${NKS.escapeHtml(v2.summary || "")}
+        </div>
+        <div class="checklist">
+          ${(v2.improvements || []).map((item) => `<div class="checklist-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>${NKS.escapeHtml(item)}</div>`).join("")}
+        </div>
+      </div>
+      <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+      <div class="flow-card">
+        <div class="flow-card-title">企业记忆写回</div>
+        <div class="memory-list">
+          <div class="memory-item"><span class="memory-item-label">版本变化</span>${NKS.escapeHtml(memory.version_from || "")} → ${NKS.escapeHtml(memory.version_to || "")}</div>
+          <div class="memory-item"><span class="memory-item-label">新增限制</span>${(memory.rules || []).map((r) => NKS.escapeHtml(r)).join("；")}</div>
+        </div>
+        <div class="memory-status">${NKS.escapeHtml(memory.status || "")}</div>
+        <div style="color: var(--muted); font-size: 12px; margin-top: var(--sp-1);">${NKS.escapeHtml(memory.note || "")}</div>
+      </div>
+    `;
+
+    const exportGrid = document.getElementById("export-grid");
+    exportGrid.innerHTML = exportOptions.map((option) => {
+      const iconClass = option.type || "";
+      let iconSvg = '';
+      switch (option.type) {
+        case 'word':
+          iconSvg = '<svg class="export-icon word" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+          break;
+        case 'pdf':
+          iconSvg = '<svg class="export-icon pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><circle cx="12" cy="16" r="2"/></svg>';
+          break;
+        case 'ppt':
+          iconSvg = '<svg class="export-icon ppt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+          break;
+        case 'xiaohongshu':
+          iconSvg = '<svg class="export-icon xiaohongshu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>';
+          break;
+        case 'wechat':
+          iconSvg = '<svg class="export-icon wechat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+          break;
+        case 'zhihu':
+          iconSvg = '<svg class="export-icon zhihu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+          break;
+        default:
+          iconSvg = '<svg class="export-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>';
+      }
+      return `
+        <div class="export-card">
+          ${iconSvg}
+          <div class="export-label">${NKS.escapeHtml(option.label)}</div>
+          <div class="export-sublabel">${NKS.escapeHtml(option.description)}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("bottom-hint").textContent = "反馈将持续优化企业记忆，提升 Agent 输出的专业度与稳定性";
+
+    const contextList = document.getElementById("context-list");
+    contextList.innerHTML = `
+      <div class="context-item">
+        <div class="context-item-label">企业名称</div>
+        <div class="context-item-value">${NKS.escapeHtml(data.display_name || "")}</div>
+      </div>
+      <div class="context-item">
+        <div class="context-item-label">当前 Agent</div>
+        <div class="context-item-value">${NKS.escapeHtml(workbench.current_agent || "待补")}</div>
+      </div>
+      <div class="context-item">
+        <div class="context-item-label">迭代状态</div>
+        <div class="context-item-value" style="color: var(--success);">${NKS.escapeHtml(workbench.iteration_state || "待补")}</div>
+      </div>
+    `;
+    document.getElementById("context-hint").textContent = "保存 V2 后，企业记忆将被更新，下次输出将更符合企业要求";
+
+    document.getElementById("generate-v2")?.addEventListener("click", function () {
+      NKS.toast("V2 已生成", "success");
+    });
+  </script>
+</body>
+</html>
