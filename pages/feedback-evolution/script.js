@@ -2,13 +2,42 @@ NKS.mountTopbar({ user: "张小北", tag: "反馈迭代" });
 NKS.mountSidebar(6);
 NKS.mountTimeline(5);
 
-(function () {
+(async function () {
+  try {
+    var tok = "";
+    try {
+      tok = localStorage.getItem("nks_token") || "";
+    } catch (e0) {}
+    if (tok && window.NKS_API && !window.NKS_API._config.USE_MOCK) {
+      await window.NKS_API.fetchWorkspace();
+    }
+  } catch (e1) {}
+
+  function nz(v, fb) {
+    var s = v == null ? "" : String(v).trim();
+    if (!s || s === "—" || s.indexOf("暂无") >= 0 || s.indexOf("待补") >= 0) return fb;
+    return s;
+  }
+
   const st = NKS.getState();
   const sess = st.feedbackSession || {};
   if (sess.last_execute) window.__lastV2Execute = sess.last_execute;
-  const data = NKS.getCompanyData();
+  const data = NKS.getCompanyData() || {};
   const workbench = data.workbench_run || {};
   let v1 = data.v1_output || {};
+  const t1 = data.task_v1 || {};
+  const outs1 = t1.outputs || [];
+  if ((!v1.title && !v1.summary) && outs1.length) {
+    v1 = {
+      title: (outs1[0] && outs1[0].title) || "V1 执行输出",
+      summary: outs1
+        .map(function (o) {
+          return (o.platform || "输出") + "：" + String(o.body || "").slice(0, 160);
+        })
+        .join("；"),
+      issues: (v1.issues && v1.issues.length ? v1.issues : null) || ["可根据反馈优化语气、结构与事实密度"],
+    };
+  }
   let v2 = sess.v2_preview || data.v2_output || {};
   let feedbackPrefill =
     sess.feedback_text ||
@@ -73,22 +102,32 @@ NKS.mountTimeline(5);
   }
 
   const statusBar = document.getElementById("status-bar");
+  const ab = data.agent_birth_card || {};
+  const rd = data.routing_decision || {};
   statusBar.innerHTML = `
       <div class="status-item">
         <div class="status-label">当前 Agent</div>
-        <div class="status-value">${NKS.escapeHtml(workbench.current_agent || "待补")}</div>
+        <div class="status-value">${NKS.escapeHtml(
+          nz(workbench.current_agent, nz(ab.name, "") + (ab.title ? " · " + ab.title : "")) || nz(rd.target_agent, "当前岗位 Agent")
+        )}</div>
       </div>
       <div class="status-item">
         <div class="status-label">任务</div>
-        <div class="status-value">${NKS.escapeHtml(workbench.task || "待补")}</div>
+        <div class="status-value">${NKS.escapeHtml(
+          nz(workbench.task, nz(t1.input_summary, (data.raw_demand && data.raw_demand.excerpt) || "工作台任务"))
+        )}</div>
       </div>
       <div class="status-item">
         <div class="status-label">记忆状态</div>
-        <div class="status-value">${NKS.escapeHtml(workbench.memory_state || "待补")}</div>
+        <div class="status-value">${NKS.escapeHtml(
+          nz(workbench.memory_state, (data.memory_rules && data.memory_rules.length ? "已加载 " + data.memory_rules.length + " 条规则" : "已接入企业记忆"))
+        )}</div>
       </div>
       <div class="status-item">
         <div class="status-label">迭代状态</div>
-        <div class="status-value success">${NKS.escapeHtml(workbench.iteration_state || "待补")}</div>
+        <div class="status-value success">${NKS.escapeHtml(
+          nz(workbench.iteration_state, data.task_v2 && data.task_v2.outputs ? "已生成 V2 草稿" : "待反馈迭代")
+        )}</div>
       </div>
     `;
 
@@ -188,11 +227,34 @@ NKS.mountTimeline(5);
   document.getElementById("bottom-hint").textContent =
     "反馈将持续优化企业记忆，提升 Agent 输出的专业度与稳定性";
 
+  const ei = data.enterprise_identity || {};
+  const skqa = data.skeleton_qa || [];
+  const skqaBrief =
+    skqa.length === 0
+      ? "（尚未写入骨架问答）"
+      : skqa
+          .filter(function (x) {
+            return x && String(x.answer || "").trim();
+          })
+          .map(function (x) {
+            return "L" + x.layer_idx + " " + String(x.answer || "").slice(0, 80);
+          })
+          .slice(0, 5)
+          .join("；");
   const contextList = document.getElementById("context-list");
   contextList.innerHTML = `
-      <div class="ctx-row"><span class="label">企业</span><span class="value">${NKS.escapeHtml(data.display_name || "")}</span></div>
-      <div class="ctx-row"><span class="label">Agent</span><span class="value">${NKS.escapeHtml(workbench.current_agent || "待补")}</span></div>
-      <div class="ctx-row"><span class="label">迭代</span><span class="value" style="color:var(--success);">${NKS.escapeHtml(workbench.iteration_state || "待补")}</span></div>
+      <div class="ctx-row"><span class="label">企业</span><span class="value">${NKS.escapeHtml(
+        data.display_name || ei.enterprise_name || ei.company_name || ""
+      )}</span></div>
+      <div class="ctx-row"><span class="label">行业</span><span class="value">${NKS.escapeHtml(ei.industry || "")}</span></div>
+      <div class="ctx-row"><span class="label">Agent</span><span class="value">${NKS.escapeHtml(
+        nz(ab.name, rd.target_agent || "") + (ab.title ? " · " + ab.title : "")
+      )}</span></div>
+      <div class="ctx-row"><span class="label">V1 输出项</span><span class="value">${outs1.length} 项</span></div>
+      <div class="ctx-row"><span class="label">骨架问答</span><span class="value" style="font-size:12px;line-height:1.4;">${NKS.escapeHtml(skqaBrief)}</span></div>
+      <div class="ctx-row"><span class="label">迭代</span><span class="value" style="color:var(--success);">${NKS.escapeHtml(
+        nz(workbench.iteration_state, data.task_v2 && data.task_v2.outputs ? "已有 V2" : "待反馈")
+      )}</span></div>
     `;
   document.getElementById("context-hint").textContent =
     "保存 V2 后，企业记忆将被更新，下次输出将更符合企业要求";

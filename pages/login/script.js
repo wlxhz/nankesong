@@ -69,27 +69,53 @@
         return;
       }
       codeHint.classList.remove('show');
-      // 写入登录态（演示用）
-      try {
-        localStorage.setItem('nks_user', JSON.stringify({
-          name: '张小北',
-          phone: phoneEl.value.trim(),
-          loginAt: Date.now(),
-        }));
-      } catch (e) {}
-      // 进入完整用户里程起点：企业认知与空间
-      location.href = '../company-onboarding/index.html';
+      (async function () {
+        if (window.NKS_API && !window.NKS_API._config.USE_MOCK) {
+          var res = await window.NKS_API.authLogin({
+            phone: phoneEl.value.trim(),
+            code: code,
+            user: '张小北',
+          });
+          if (res.code !== 0) {
+            alert(res.message || '登录失败');
+            return;
+          }
+        } else {
+          try {
+            localStorage.setItem('nks_user', JSON.stringify({
+              name: '张小北',
+              phone: phoneEl.value.trim(),
+              loginAt: Date.now(),
+            }));
+          } catch (e) {}
+        }
+        location.href = '../company-onboarding/index.html';
+      })();
     });
 
     // —— 演示账号一键登录 ——
     document.getElementById('demo-login').addEventListener('click', () => {
-      try {
-        localStorage.setItem('nks_user', JSON.stringify({
-          name: '张小北',
-          phone: '138 **** 8888',
-          loginAt: Date.now(),
-          isDemo: true,
-        }));
-      } catch (e) {}
-      location.href = '../company-onboarding/index.html';
+      (async function () {
+        if (window.NKS_API && !window.NKS_API._config.USE_MOCK) {
+          var res = await window.NKS_API.authLogin({
+            phone: '13800008888',
+            code: '123456',
+            user: '张小北',
+          });
+          if (res.code !== 0) {
+            alert(res.message || '登录失败');
+            return;
+          }
+        } else {
+          try {
+            localStorage.setItem('nks_user', JSON.stringify({
+              name: '张小北',
+              phone: '138 **** 8888',
+              loginAt: Date.now(),
+              isDemo: true,
+            }));
+          } catch (e) {}
+        }
+        location.href = '../company-onboarding/index.html';
+      })();
     });

@@ -3,7 +3,7 @@
   var MODEL = "gpt-5";
 
   var SYS_DIAGNOSE =
-    "你是一个企业岗位 Agent 治理顾问。\n\n你的任务：基于企业身份证 + 已有 AI 员工编制 + 用户原始混乱需求，判断这个需求应该：\n  (A) reuse_agent       —— 复用现有岗位 Agent\n  (B) add_workflow      —— 在现有岗位 Agent 下新增 workflow\n  (C) new_role_agent    —— 新建一个独立的岗位 Agent\n\n判断原则（按优先级）：\n1. 若需求属于现有 Agent 的岗位职责范围内的同类任务 → reuse_agent\n2. 若需求是现有岗位下的新流程 / 新场景 / 同部门同目标 → add_workflow\n3. 仅当需求构成独立岗位职责（新部门 / 新目标 / 新责任边界）时 → new_role_agent\n\n然后基于判断结果，输出：\n- 4 个核心业务指标（必须可量化、可对比、有 baseline 与 target，单位明确）\n- 七层岗位骨架：岗位边界 / 工作顺序 / 质量标准 / 质量红线 / 交付契约 / 工具目录 / 学习回路\n\n硬要求：\n- 输出严格 JSON，不要 markdown，不要解释，不要前后缀文字。\n- 所有字段基于输入资料，不要编造数字。无法判断时填 \"待补\"。\n- 中文输出。\n- seven_skeleton 必须 7 项，idx 从 1 到 7，title 顺序固定。\n- diagnosis_metrics 必须 4 项。\n- 红线必须包含\"不自动发布 / 关键决策需人工\"类条款。";
+    "你是一个企业岗位 Agent 治理顾问。\n\n你的任务：基于企业身份证 + 已有 AI 员工编制 + 用户原始混乱需求，判断这个需求应该：\n  (A) reuse_agent       —— 复用现有岗位 Agent\n  (B) add_workflow      —— 在现有岗位 Agent 下新增 workflow\n  (C) new_role_agent    —— 新建一个独立的岗位 Agent\n\n判断原则（按优先级）：\n1. 若需求属于现有 Agent 的岗位职责范围内的同类任务 → reuse_agent\n2. 若需求是现有岗位下的新流程 / 新场景 / 同部门同目标 → add_workflow\n3. 仅当需求构成独立岗位职责（新部门 / 新目标 / 新责任边界）时 → new_role_agent\n\n然后基于判断结果，输出：\n- 4 个核心业务指标（必须可量化、可对比、有 baseline 与 target，单位明确）\n- 七层岗位骨架：岗位边界 / 工作顺序 / 质量标准 / 质量红线 / 交付契约 / 工具目录 / 学习回路\n\n硬要求：\n- 输出严格 JSON，不要 markdown，不要解释，不要前后缀文字。\n- 所有字段基于输入资料，不要编造数字。无法判断时填 \"待补\"。\n- 中文输出。\n- seven_skeleton 必须 7 项，idx 从 1 到 7，title 顺序固定。\n- 若 raw_demand 含岗位/流程/制度类长文或上传材料全文，每层 items 必须从材料中抽取可追溯要点（各 2～5 条短句）；禁止七层全用泛化空话。\n- diagnosis_metrics 必须 4 项。\n- 红线必须包含\"不自动发布 / 关键决策需人工\"类条款。";
 
   var SYS_EXECUTE_PREFIX =
     "你是一个已上岗的企业岗位 Agent，按以下身份工作：\n";
@@ -63,6 +63,15 @@
     var c = window.NKS_LLM_CONFIG || {};
     var b = c.baseURL || "https://api.openai-next.com/v1";
     return String(b).replace(/\/$/, "");
+  }
+
+  function resolveAppApiBase() {
+    var b = window.NKS_API_BASE_URL;
+    if (b) return String(b).replace(/\/$/, "");
+    if (typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:")) {
+      return location.origin.replace(/\/$/, "") + "/api";
+    }
+    return "http://127.0.0.1:8010/api";
   }
 
   function responsesOutputText(json) {
@@ -186,6 +195,28 @@
     var company = args && args.company;
     var data = fallbackData(company);
     try {
+      var tok = "";
+      try {
+        tok = localStorage.getItem("nks_token") || "";
+      } catch (e1) {}
+      var apiBase = resolveAppApiBase();
+      if (tok) {
+        var url = apiBase + "/llm/diagnose";
+        var r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
+          body: JSON.stringify({ raw_demand: args && args.raw_demand }),
+        });
+        var j = await r.json();
+        if (j && j.code === 0 && j.data && validDiagnose(j.data)) {
+          if (window.__NKS_pullWorkspace) await window.__NKS_pullWorkspace();
+          return j.data;
+        }
+      }
+    } catch (e0) {
+      console.warn("[LLM] diagnose server:", e0 && e0.message ? e0.message : e0);
+    }
+    try {
       var user = buildDiagnoseUser({
         enterprise_identity: args.enterprise_identity,
         existing_agents: args.existing_agents,
@@ -203,6 +234,34 @@
   async function executeTask(args) {
     var company = args && args.company;
     var hasFeedback = !!(args && args.feedback && String(args.feedback).trim());
+    try {
+      var tok = "";
+      try {
+        tok = localStorage.getItem("nks_token") || "";
+      } catch (e1) {}
+      var apiBase = resolveAppApiBase();
+      if (tok) {
+        var url = apiBase + "/llm/execute";
+        var r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
+          body: JSON.stringify({
+            agent: args && args.agent,
+            input: args && args.input,
+            memory_rules: args && args.memory_rules,
+            feedback: args && args.feedback,
+            enterprise_identity: args && args.enterprise_identity,
+          }),
+        });
+        var j = await r.json();
+        if (j && j.code === 0 && j.data && validExecute(j.data)) {
+          if (window.__NKS_pullWorkspace) await window.__NKS_pullWorkspace();
+          return j.data;
+        }
+      }
+    } catch (e0) {
+      console.warn("[LLM] execute server:", e0 && e0.message ? e0.message : e0);
+    }
     try {
       var agent = args.agent || {};
       var sys =

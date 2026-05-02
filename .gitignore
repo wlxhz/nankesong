@@ -12,3 +12,6 @@ __pycache__/
 
 # 误嵌套的仓库副本
 nankesong-main/
+
+# 本地 SQLite
+backend/nks.db

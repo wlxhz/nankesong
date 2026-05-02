@@ -1,4 +1,5 @@
 NKS.mountTopbar({ user: '张小北', tag: 'AI 员工诞生' });
+    NKS.mountSidebar('birth');
     NKS.mountTimeline(3);
 
     /* ── 选头像 ── */
@@ -16,6 +17,14 @@ NKS.mountTopbar({ user: '张小北', tag: 'AI 员工诞生' });
       const data = NKS.getCompanyData();
       const company = NKS.getCompany();
       const state = NKS.getState();
+      const nz = (v, fb) => {
+        const s = v == null ? '' : String(v).trim();
+        if (!s || s === '—' || s.includes('暂无') || s.includes('待补')) return fb;
+        return s;
+      };
+      const ei = data.enterprise_identity || {};
+      const rd = data.routing_decision || {};
+      const tgt = nz(rd.target_agent, '岗位 Agent');
       const fromRoster = new URLSearchParams(location.search).get('from') === 'roster';
       const emp = fromRoster && state.selectedEmployee ? state.selectedEmployee : null;
       const profile = !emp && state.agentProfile ? state.agentProfile : null;
@@ -30,12 +39,12 @@ NKS.mountTopbar({ user: '张小北', tag: 'AI 员工诞生' });
         : ['已建立岗位边界', '已接入企业资料', '下次优先读取企业记忆'];
 
       return {
-        name: emp ? emp.name : (profile && profile.name ? profile.name : (agent.name || '—')),
+        name: emp ? emp.name : nz(profile && profile.name, nz(agent.name, tgt + '助手')),
         displayName: emp
           ? `${emp.name} · ${emp.title}`
-          : `${profile && profile.name ? profile.name : agent.name || '—'} · ${profile && profile.role ? profile.role : agent.title || '—'}`,
-        code: (emp ? emp.id : agent.employee_id || 'AGT-000').replace(/^AGT-/, '').replace(/-/g, ' '),
-        department: emp ? emp.department : (profile && profile.department ? profile.department : (agent.department || '—')),
+          : `${nz(profile && profile.name, nz(agent.name, tgt + '助手'))} · ${nz(profile && profile.role, nz(agent.title, tgt))}`,
+        code: (emp ? emp.id : nz(agent.employee_id, 'AGT-001')).replace(/^AGT-/, '').replace(/-/g, ' '),
+        department: emp ? emp.department : nz(profile && profile.department, nz(agent.department, ei.industry ? ei.industry + '相关部门' : '企业部门')),
         reportTo: profile && profile.reports_to ? profile.reports_to : (company === 'hongke' ? '张经理' : '商品部负责人'),
         hireDate: new Date().toISOString().slice(0, 10),
         memCount: profile && profile.memory_status ? profile.memory_status.read_count : (data.task_v1 ? (data.task_v1.memory_used_count || memUsed.length) : memUsed.length),
@@ -131,3 +140,26 @@ NKS.mountTopbar({ user: '张小北', tag: 'AI 员工诞生' });
         }
       }, 500);
     }
+
+    document.getElementById('export-handoff-btn').addEventListener('click', async function () {
+      const btn = this;
+      const restore = NKS.setButtonLoading(btn, '导出中…');
+      try {
+        if (!window.NKS_API || window.NKS_API._config.USE_MOCK) {
+          NKS.toast('请登录并使用服务端以导出 ZIP', 'error');
+          return;
+        }
+        const blob = await window.NKS_API.exportAgentHandoffZip();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'agent_handoff.zip';
+        a.click();
+        URL.revokeObjectURL(url);
+        NKS.toast('已下载 agent_handoff.zip', 'success');
+      } catch (err) {
+        NKS.toast(String((err && err.message) || err), 'error');
+      } finally {
+        restore();
+      }
+    });

@@ -16,9 +16,16 @@
   const DEFAULT_COMPANY = 'hongke';
 
   function getCompany() {
+    try {
+      var t = localStorage.getItem('nks_token');
+      if (t) return localStorage.getItem('nks_space_id') || 'api';
+    } catch (e) {}
     return localStorage.getItem(COMPANY_KEY) || DEFAULT_COMPANY;
   }
   function switchCompany(key) {
+    try {
+      if (localStorage.getItem('nks_token')) return;
+    } catch (e) {}
     if (!['hongke', 'longxia'].includes(key)) return;
     localStorage.setItem(COMPANY_KEY, key);
     location.reload();
@@ -35,8 +42,15 @@
     return next;
   }
 
-  // 当前企业的兜底数据（DEMO_DATA 来自 mock-data.js）
   function getCompanyData() {
+    try {
+      var t = localStorage.getItem('nks_token');
+      if (t) {
+        var w = localStorage.getItem('nks_workspace');
+        if (w) return JSON.parse(w);
+        return null;
+      }
+    } catch (e) {}
     const c = getCompany();
     return (window.DEMO_DATA && window.DEMO_DATA[c]) || null;
   }
@@ -45,6 +59,22 @@
   function mountCompanySwitch(targetId) {
     const el = typeof targetId === 'string' ? document.getElementById(targetId) : targetId;
     if (!el) return;
+    let t = '';
+    try {
+      t = localStorage.getItem('nks_token') || '';
+    } catch (e) {}
+    if (t) {
+      const d = getCompanyData();
+      const label = (d && d.display_name) || '我的工作空间';
+      el.className = 'nks-company-switch';
+      el.innerHTML = `
+      <span style="width:8px;height:8px;border-radius:999px;background:#22B77A;"></span>
+      <span>企业 · ${label}</span>
+    `;
+      el.title = '当前登录空间';
+      el.onclick = null;
+      return;
+    }
     const cur = getCompany();
     const labelMap = { hongke: '虹科 · ToB 科技', longxia: '林蔷 · 服装制造' };
     el.className = 'nks-company-switch';
@@ -64,7 +94,14 @@
   function mountTopbar(opts) {
     opts = opts || {};
     const tagText = opts.tag || '';
-    const userName = opts.user || '张小北';
+    var userName = opts.user || '张小北';
+    try {
+      var nu = localStorage.getItem('nks_user');
+      if (nu) {
+        var ju = JSON.parse(nu);
+        if (ju && ju.name) userName = ju.name;
+      }
+    } catch (e) {}
     let host = document.getElementById('nks-topbar');
     if (!host) {
       host = document.createElement('header');
@@ -123,36 +160,43 @@
     }, 2400);
   }
 
-  const SIDEBAR_STEPS = [
-    { n: 1, label: '认知与空间', href: '../company-onboarding/index.html' },
-    { n: 2, label: '企业记忆', href: '../enterprise-memory/index.html' },
-    { n: 3, label: '需求诊断', href: '../demand-diagnosis/index.html' },
-    { n: 4, label: '执行工作台', href: '../job-agent-workbench-prototype/index.html' },
-    { n: 5, label: '员工仓库', href: '../ai-employee-roster/index.html' },
-    { n: 6, label: '反馈迭代', href: '../feedback-evolution/index.html' },
+  const STEPNAV = [
+    { key: 'onboard', n: '1', title: '认知与空间', sub: '理解产品，创建企业空间', href: '../company-onboarding/index.html' },
+    { key: 'memory', n: '2', title: '企业记忆', sub: '企业库 / 部门库', href: '../enterprise-memory/index.html' },
+    { key: 'route', n: '3', title: '路由与骨架', sub: '需求→路由→七层骨架', href: '../job-agent-workbench-prototype/index.html' },
+    { key: 'birth', n: '✦', title: '员工诞生', sub: 'AI 员工生成确认', href: '../agent-birth-card/index.html' },
+    { key: 'roster', n: '✦', title: '员工仓库', sub: '浏览 · 搜索 · 派任务', href: '../ai-employee-roster/index.html' },
+    { key: 'exec', n: '4', title: '执行与迭代', sub: '任务运行 + 反馈', href: '../job-agent-workbench-prototype/index.html' },
+    { key: 'work', n: '5', title: '进入工作台执行', sub: 'V1 输出', href: '../job-agent-workbench-prototype/index.html' },
+    { key: 'feedback', n: '6', title: '反馈迭代', sub: 'V2 与记忆写回', href: '../feedback-evolution/index.html' },
   ];
+  const LEGACY_STEP_TO_KEY = { 1: 'onboard', 2: 'memory', 3: 'route', 4: 'route', 5: 'roster', 6: 'feedback' };
 
   function mountSidebar(activeStep) {
     const el = document.getElementById('nks-sidebar');
     if (!el) return;
+    const activeKey =
+      typeof activeStep === 'string'
+        ? activeStep
+        : LEGACY_STEP_TO_KEY[activeStep] || 'onboard';
     el.className = 'nks-sidebar';
-    el.innerHTML =
-      '<div class="nks-sidebar-inner">' +
-      SIDEBAR_STEPS.map(function (s) {
-        var active = s.n === activeStep ? ' active' : '';
-        return (
-          '<a class="nks-sidebar-step' +
-          active +
-          '" href="' +
-          s.href +
-          '"><span class="num">' +
-          s.n +
-          '</span><span class="lbl">' +
-          s.label +
-          '</span></a>'
-        );
-      }).join('') +
-      '</div>';
+    const items = STEPNAV.map(function (s) {
+      const cls = 'item' + (s.key === activeKey ? ' active' : '');
+      return (
+        '<a class="' +
+        cls +
+        '" href="' +
+        s.href +
+        '"><span class="n">' +
+        escapeHtml(s.n) +
+        '</span><div><div class="title">' +
+        escapeHtml(s.title) +
+        '</div><div class="sub">' +
+        escapeHtml(s.sub) +
+        '</div></div></a>'
+      );
+    }).join('');
+    el.innerHTML = '<div class="nks-card flat"><nav class="nks-stepnav">' + items + '</nav></div>';
   }
 
   function setButtonLoading(button, text) {
@@ -186,4 +230,9 @@
     mountTopbar, mountCompanySwitch, mountTimeline,
     escapeHtml, toast, mountSidebar, setButtonLoading,
   };
+  try {
+    if (window.NKS_API && !window.NKS_API._config.USE_MOCK && localStorage.getItem('nks_token')) {
+      window.NKS_API.fetchWorkspace();
+    }
+  } catch (e) {}
 })();

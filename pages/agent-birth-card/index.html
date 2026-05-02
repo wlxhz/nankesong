@@ -28,7 +28,8 @@
     </div>
   </div>
 
-  <!-- 页面主体 -->
+  <div class="bc-page-grid">
+  <aside id="nks-sidebar" class="bc-side-nav"></aside>
   <div class="bc-app">
     <!-- 顶栏由 NKS.mountTopbar() 挂载 -->
 
@@ -101,6 +102,7 @@
     <div class="bc-bottombar">
       <span id="bottomHint">确认后，这名 AI 员工会出现在员工仓库中。</span>
       <div class="bottom-actions">
+        <button type="button" class="nks-btn secondary" id="export-handoff-btn">导出可复用包（ZIP）</button>
         <a href="../job-agent-workbench-prototype/index.html" class="nks-btn">返回修改</a>
         <a href="../ai-employee-roster/index.html" class="nks-btn primary">进入员工仓库 →</a>
       </div>
@@ -108,8 +110,11 @@
 
     <!-- 时间线由 NKS.mountTimeline() 挂载 -->
   </div>
+  </div>
 
     <script src="../../assets/llm-config.js"></script>
+  <script src="../../assets/nks-runtime.js"></script>
+  <script src="../../assets/api-client.js"></script>
   <script src="../../assets/mock-data.js"></script>
   <script src="../../assets/state.js"></script>
   <script src="./script.js"></script>

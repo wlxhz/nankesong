@@ -1,4 +1,5 @@
 NKS.mountTopbar({ user: '张小北', tag: 'AI 员工仓库' });
+    NKS.mountSidebar('roster');
     NKS.mountTimeline(4);
 
     const data = NKS.getCompanyData();

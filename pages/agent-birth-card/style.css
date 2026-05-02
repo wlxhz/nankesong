@@ -46,6 +46,9 @@
     .birth-steps div.active { color: var(--primary-ink); background: var(--primary-soft); border-color: #cfe0ff; transform: translateY(-2px); }
 
     /* ── 页面壳 ── */
+    .bc-page-grid { display: flex; align-items: flex-start; gap: var(--sp-4); width: 100%; max-width: 1320px; margin: 0 auto; box-sizing: border-box; padding: 0 var(--sp-3); }
+    .bc-side-nav { width: 252px; flex-shrink: 0; padding-top: var(--sp-3); }
+    .bc-page-grid .bc-app { flex: 1; min-width: 0; }
     .bc-app { min-height: 100vh; display: block; padding-bottom: 136px; }
     body.birthing .bc-app { opacity: 1; transform: none; pointer-events: auto; }
     body.birth-ready .bc-app { animation: none; opacity: 1; transform: none; }

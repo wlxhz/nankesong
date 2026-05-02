@@ -197,6 +197,7 @@ a  { color: var(--primary); text-decoration: none; }
   color: var(--muted);
   cursor: pointer;
 }
+.nks-stepnav a.item { text-decoration: none; color: inherit; }
 .nks-stepnav .item .n {
   width: 28px; height: 28px;
   border-radius: 8px;

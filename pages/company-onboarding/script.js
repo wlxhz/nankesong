@@ -149,17 +149,27 @@ NKS.mountTopbar({ user: "张小北" });
 
     generateButton.addEventListener("click", function () {
       pageStatus.textContent = "正在创建企业空间并生成企业身份证...";
-      try {
-        NKS.setState({ enterprise: { onboardingAnswers: answers } });
-        pageStatus.textContent = "企业身份证已生成，正在进入企业记忆页...";
-        NKS.toast("企业身份证已生成", "success");
-        window.setTimeout(function () {
-          window.location.href = "../enterprise-memory/index.html";
-        }, 520);
-      } catch (error) {
-        pageStatus.textContent = "生成失败，请重试";
-        NKS.toast(error.message || "生成失败，请重试", "error");
-      }
+      (async function () {
+        try {
+          NKS.setState({ enterprise: { onboardingAnswers: answers } });
+          var tok = "";
+          try {
+            tok = localStorage.getItem("nks_token") || "";
+          } catch (e2) {}
+          if (window.NKS_API && !window.NKS_API._config.USE_MOCK && tok) {
+            var r = await window.NKS_API.generateEnterpriseIdentity({ onboardingAnswers: answers });
+            if (r.code !== 0) throw new Error(r.message || "generate failed");
+          }
+          pageStatus.textContent = "企业身份证已生成，正在进入企业记忆页...";
+          NKS.toast("企业身份证已生成", "success");
+          window.setTimeout(function () {
+            window.location.href = "../enterprise-memory/index.html";
+          }, 520);
+        } catch (error) {
+          pageStatus.textContent = "生成失败，请重试";
+          NKS.toast((error && error.message) || "生成失败，请重试", "error");
+        }
+      })();
     });
 
     addAgentMessage("您好！我是岗位 Agent 工厂的智能助手。接下来我会通过 6 个问题了解您的企业，请逐一回答。", "");

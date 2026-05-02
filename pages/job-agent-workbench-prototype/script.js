@@ -3,6 +3,10 @@ NKS.mountTopbar({ user: '张小北', tag: '执行工作台' });
     NKS.mountTimeline(3);
 
     let currentData = null;
+    var skeletonChatRound = 0;
+    var skeletonChatAnswers = [];
+    var skeletonChatStarted = false;
+    var skeletonCurrentTurn = null;
 
     /* ── 工具函数 ── */
     function gd(v, d = '—') {
@@ -78,19 +82,42 @@ NKS.mountTopbar({ user: '张小北', tag: '执行工作台' });
       NKS.setState({ demand_input: demo });
     }
 
-    /* ── 文件上传（触发文件选择） ── */
-    function handleFileUpload() {
+    /* ── 文件上传：文本直读 / 登录后 docx·pdf 服务端解析 ── */
+    async function handleFileUpload() {
       const input = document.createElement('input');
       input.type = 'file';
-      input.accept = '.pdf,.doc,.docx,.txt,.md';
-      input.onchange = e => {
+      input.accept = '.pdf,.doc,.docx,.txt,.md,.csv,.json';
+      input.onchange = async function (e) {
         const file = e.target.files[0];
-        if (file) {
-          const ta = document.getElementById('demand-input');
-          ta.value += '\n\n[上传文件: ' + file.name + ']';
-          updateCharCount();
-          NKS.setState({ demand_input: ta.value });
+        if (!file) return;
+        const ta = document.getElementById('demand-input');
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        var block = '';
+        try {
+          if (['txt', 'md', 'csv', 'json', 'log'].indexOf(ext) >= 0) {
+            block = await file.text();
+          } else if (window.NKS_API) {
+            var er = await window.NKS_API.extractDemandDocument(file);
+            if (er.code !== 0 || !er.data || !er.data.text) {
+              NKS.toast((er && er.message) || '文档解析失败（需登录且支持 docx/pdf）', 'error');
+              return;
+            }
+            block = er.data.text;
+          } else {
+            NKS.toast('无法解析该格式', 'error');
+            return;
+          }
+        } catch (err) {
+          NKS.toast(String((err && err.message) || err), 'error');
+          return;
         }
+        const head = '\n\n---《' + file.name + '》---\n';
+        const cap = 100000;
+        const body = block.length > cap ? block.slice(0, cap) + '\n…（已截断）' : block;
+        ta.value += head + body;
+        updateCharCount();
+        NKS.setState({ demand_input: ta.value });
+        NKS.toast('文档内容已写入需求区', 'success');
       };
       input.click();
     }
@@ -140,6 +167,186 @@ NKS.mountTopbar({ user: '张小北', tag: '执行工作台' });
       document.getElementById('metrics-section').style.display = 'block';
     }
 
+    function resetSkeletonChatUi() {
+      skeletonChatRound = 0;
+      skeletonChatAnswers = [];
+      skeletonChatStarted = false;
+      skeletonCurrentTurn = null;
+      var log = document.getElementById('skeleton-chat-log');
+      if (log) log.innerHTML = '';
+      var row = document.getElementById('skeleton-chat-input-row');
+      if (row) row.style.display = 'flex';
+    }
+
+    function appendSkeletonChat(role, text) {
+      var log = document.getElementById('skeleton-chat-log');
+      if (!log) return;
+      var wrap = document.createElement('div');
+      wrap.style.marginBottom = '12px';
+      wrap.style.fontSize = '13px';
+      wrap.innerHTML =
+        '<div class="nks-muted" style="font-size:11px;margin-bottom:4px;">' +
+        (role === 'assistant' ? '引导' : '你') +
+        '</div><div style="line-height:1.55;">' +
+        NKS.escapeHtml(text).replace(/\n/g, '<br/>') +
+        '</div>';
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function setSkeletonChatProgress() {
+      var el = document.getElementById('skeleton-chat-progress');
+      if (!el) return;
+      if (skeletonChatRound >= 7) el.textContent = '已完成 7/7 轮';
+      else el.textContent = '第 ' + (skeletonChatRound + 1) + ' / 7 轮';
+    }
+
+    async function fetchSkeletonChatTurn() {
+      if (window.NKS_API && !window.NKS_API._config.USE_MOCK) {
+        var r = await window.NKS_API.skeletonChatTurn({
+          round_index: skeletonChatRound,
+          answers_so_far: skeletonChatAnswers.slice(),
+        });
+        if (r.code !== 0) throw new Error(r.message || 'chat_turn');
+        return r.data;
+      }
+      var sk = (currentData && currentData.seven_skeleton) || [];
+      var layer = sk[skeletonChatRound] || {};
+      return {
+        layer_idx: skeletonChatRound + 1,
+        title: layer.title || '第' + (skeletonChatRound + 1) + '层',
+        question:
+          '请具体说明「' +
+          (layer.title || '该层') +
+          '」与你的需求如何衔接？可补充对象、频率、验收口径或反例。',
+      };
+    }
+
+    async function loadNextSkeletonQuestion() {
+      var pending = document.createElement('div');
+      pending.className = 'sk-pending-msg';
+      pending.style.marginBottom = '10px';
+      pending.style.fontSize = '12px';
+      pending.style.color = 'var(--muted)';
+      pending.textContent = '正在生成本轮问题…';
+      var log = document.getElementById('skeleton-chat-log');
+      if (log) log.appendChild(pending);
+      if (log) log.scrollTop = log.scrollHeight;
+      try {
+        var data = await fetchSkeletonChatTurn();
+        skeletonCurrentTurn = data;
+        if (log && pending.parentNode) log.removeChild(pending);
+        appendSkeletonChat('assistant', (data.title || '') + '\n\n' + (data.question || ''));
+      } catch (e) {
+        if (log && pending.parentNode) log.removeChild(pending);
+        appendSkeletonChat('assistant', '问题生成失败：' + String((e && e.message) || e));
+      }
+      setSkeletonChatProgress();
+    }
+
+    async function beginSkeletonChatFlow() {
+      skeletonChatStarted = true;
+      skeletonChatRound = 0;
+      skeletonChatAnswers = [];
+      skeletonCurrentTurn = null;
+      await loadNextSkeletonQuestion();
+    }
+
+    function padSkeletonAnswersToSeven() {
+      var sk = (currentData && currentData.seven_skeleton) || [];
+      var map = {};
+      skeletonChatAnswers.forEach(function (a) {
+        map[a.layer_idx] = a;
+      });
+      var out = [];
+      sk.forEach(function (layer, i) {
+        var idx =
+          parseInt(String(layer.idx != null ? layer.idx : layer.layer != null ? layer.layer : i + 1), 10) ||
+          i + 1;
+        var ex = map[idx];
+        if (ex) out.push(ex);
+        else {
+          out.push({
+            layer_idx: idx,
+            title: layer.title || '',
+            question: '',
+            answer: '（未逐轮补充，沿用诊断生成的该层骨架要点）',
+          });
+        }
+      });
+      skeletonChatAnswers = out;
+    }
+
+    async function processSkeletonRound(rawText) {
+      var v = rawText != null ? String(rawText).trim() : '';
+      if (!v) v = '（本轮跳过）';
+      var turn = skeletonCurrentTurn || {};
+      appendSkeletonChat('user', v);
+      var ta = document.getElementById('skeleton-chat-input');
+      if (ta) ta.value = '';
+      skeletonChatAnswers.push({
+        layer_idx:
+          parseInt(String(turn.layer_idx != null ? turn.layer_idx : skeletonChatRound + 1), 10) ||
+          skeletonChatRound + 1,
+        title: turn.title || '',
+        question: turn.question || '',
+        answer: v,
+      });
+      if (window.NKS_API && !window.NKS_API._config.USE_MOCK) {
+        var r = await window.NKS_API.saveSkeletonLayerAnswers({ answers: skeletonChatAnswers.slice() });
+        if (r.code !== 0) NKS.toast(r.message || '保存失败', 'error');
+      }
+      skeletonChatRound += 1;
+      skeletonCurrentTurn = null;
+      if (skeletonChatRound >= 7) {
+        var row = document.getElementById('skeleton-chat-input-row');
+        if (row) row.style.display = 'none';
+        appendSkeletonChat('assistant', '七轮补充已完成，可确认骨架生成 Agent。');
+        setSkeletonChatProgress();
+        return;
+      }
+      await loadNextSkeletonQuestion();
+    }
+
+    function restoreSkeletonChatFromWorkspace(skqa) {
+      skqa = skqa || [];
+      var answered = skqa.filter(function (r) {
+        return r && String(r.answer || '').trim();
+      });
+      if (!answered.length) return false;
+      var sec = document.getElementById('skeleton-qa-section');
+      var wrap = document.getElementById('skeleton-chat-wrap');
+      if (sec) sec.style.display = 'block';
+      if (wrap) wrap.style.display = 'block';
+      skeletonChatStarted = true;
+      skeletonChatAnswers = answered.map(function (r) {
+        return {
+          layer_idx: parseInt(r.layer_idx, 10) || 0,
+          title: r.title || '',
+          question: r.question || '',
+          answer: r.answer || '',
+        };
+      });
+      skeletonChatRound = answered.length;
+      var log = document.getElementById('skeleton-chat-log');
+      if (log) log.innerHTML = '';
+      answered.forEach(function (a) {
+        appendSkeletonChat('assistant', (a.title || '') + '\n\n' + (a.question || ''));
+        appendSkeletonChat('user', a.answer || '');
+      });
+      if (skeletonChatRound >= 7) {
+        var row = document.getElementById('skeleton-chat-input-row');
+        if (row) row.style.display = 'none';
+        appendSkeletonChat('assistant', '七轮补充已完成，可确认骨架生成 Agent。');
+        skeletonCurrentTurn = null;
+      } else {
+        skeletonCurrentTurn = null;
+        loadNextSkeletonQuestion();
+      }
+      setSkeletonChatProgress();
+      return true;
+    }
+
     function renderSkeletonFromSeven(sk) {
       const rows = sk || [];
       document.getElementById('skeleton-grid').innerHTML = rows.map(function (item, i) {
@@ -159,6 +366,12 @@ NKS.mountTopbar({ user: '张小北', tag: '执行工作台' });
       document.getElementById('memory-pill-container').innerHTML =
         '<div class="nks-memory-pill">已读取 ' + libs + ' 条企业记忆</div>';
       document.getElementById('skeleton-section').style.display = 'block';
+      var sec = document.getElementById('skeleton-qa-section');
+      var wrap = document.getElementById('skeleton-chat-wrap');
+      if (rows.length && sec && wrap) {
+        sec.style.display = 'block';
+        wrap.style.display = 'block';
+      }
     }
 
     async function handleDiagnose() {
@@ -199,6 +412,7 @@ NKS.mountTopbar({ user: '张小北', tag: '执行工作台' });
         routing_decision: effective.routing_decision,
         diagnosis_metrics: effective.diagnosis_metrics,
         seven_skeleton: effective.seven_skeleton,
+        skeleton_qa: Array.isArray(effective.skeleton_qa) ? effective.skeleton_qa : [],
         llm_diagnosis: effective,
       });
       NKS.setState({ demandDiagnosis: effective, demand_input: demandInput });
@@ -208,22 +422,39 @@ NKS.mountTopbar({ user: '张小北', tag: '执行工作台' });
 
       renderRouteFromDecision(effective.routing_decision || {});
       renderMetricsFromList(effective.diagnosis_metrics || []);
+      resetSkeletonChatUi();
       renderSkeletonFromSeven(effective.seven_skeleton || []);
+      beginSkeletonChatFlow();
     }
+
+    document.getElementById('skeleton-chat-send').addEventListener('click', async function () {
+      var ta = document.getElementById('skeleton-chat-input');
+      await processSkeletonRound(ta ? ta.value : '');
+    });
+    document.getElementById('skeleton-chat-skip').addEventListener('click', async function () {
+      await processSkeletonRound('（本轮跳过）');
+    });
 
     function handleConfirm() {
       if (!currentData || !currentData.seven_skeleton || !currentData.seven_skeleton.length) {
         alert('请先完成诊断');
         return;
       }
-      NKS.setState({
-        currentAgent: {
-          skeleton: currentData.seven_skeleton,
-          diagnosis: currentData.diagnosis_metrics,
-          route: currentData.routing_decision,
-        },
-      });
-      location.href = '../agent-birth-card/index.html';
+      padSkeletonAnswersToSeven();
+      (async function () {
+        if (window.NKS_API && !window.NKS_API._config.USE_MOCK) {
+          await window.NKS_API.saveSkeletonLayerAnswers({ answers: skeletonChatAnswers.slice() });
+          await window.NKS_API.confirmSevenSkeleton({});
+        }
+        NKS.setState({
+          currentAgent: {
+            skeleton: currentData.seven_skeleton,
+            diagnosis: currentData.diagnosis_metrics,
+            route: currentData.routing_decision,
+          },
+        });
+        location.href = '../agent-birth-card/index.html';
+      })();
     }
 
     /* ── 输入监听 ── */
@@ -242,9 +473,21 @@ NKS.mountTopbar({ user: '张小北', tag: '执行工作台' });
           diagnosis_metrics: st.demandDiagnosis.diagnosis_metrics,
           seven_skeleton: st.demandDiagnosis.seven_skeleton,
           llm_diagnosis: st.demandDiagnosis,
+          skeleton_qa: (base && base.skeleton_qa) || [],
         });
         renderRouteFromDecision(st.demandDiagnosis.routing_decision || {});
         renderMetricsFromList(st.demandDiagnosis.diagnosis_metrics || []);
         renderSkeletonFromSeven(st.demandDiagnosis.seven_skeleton || []);
+        var d = NKS.getCompanyData();
+        var skqa = (d && d.skeleton_qa) || st.demandDiagnosis.skeleton_qa || [];
+        if (!restoreSkeletonChatFromWorkspace(skqa)) {
+          var sec = document.getElementById('skeleton-qa-section');
+          var wrap = document.getElementById('skeleton-chat-wrap');
+          if (sec && wrap && st.demandDiagnosis.seven_skeleton && st.demandDiagnosis.seven_skeleton.length) {
+            sec.style.display = 'block';
+            wrap.style.display = 'block';
+            beginSkeletonChatFlow();
+          }
+        }
       }
     })();

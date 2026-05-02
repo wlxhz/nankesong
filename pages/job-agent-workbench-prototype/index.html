@@ -131,6 +131,21 @@
           <div class="skeleton-section">
             <div class="skeleton-grid" id="skeleton-grid"></div>
           </div>
+          <div class="nks-card" id="skeleton-qa-section" style="display:none;margin-top:var(--sp-3);padding:var(--sp-3);">
+            <div class="section-title" style="margin-bottom:var(--sp-2);">七层引导（逐轮对话）</div>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 var(--sp-2);">每轮由模型生成问题；可空内容发送或点「跳过本轮」；未满 7 轮也可确认（未答层沿用骨架要点）。</p>
+            <div id="skeleton-chat-wrap" style="display:none;">
+              <div id="skeleton-chat-log" style="max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-3);background:var(--surface);margin-bottom:var(--sp-2);"></div>
+              <div id="skeleton-chat-input-row" class="flex gap-2" style="align-items:stretch;">
+                <textarea id="skeleton-chat-input" class="nks-textarea" style="flex:1;min-height:72px;" placeholder="本轮回答（可留空等同跳过）"></textarea>
+                <div class="flex gap-2" style="flex-direction:column;justify-content:flex-end;">
+                  <button type="button" class="nks-btn secondary" id="skeleton-chat-skip">跳过本轮</button>
+                  <button type="button" class="nks-btn primary" id="skeleton-chat-send">发送</button>
+                </div>
+              </div>
+              <div id="skeleton-chat-progress" class="nks-muted" style="font-size:12px;margin-top:var(--sp-2);">第 1 / 7 轮</div>
+            </div>
+          </div>
           <div class="main-action flex justify-between items-center">
             <div class="flex items-center gap-2" id="memory-pill-container">
               <div class="nks-memory-pill">—</div>
@@ -176,7 +191,9 @@
     </div>
   </div>
 
-    <script src="../../assets/llm-config.js"></script>
+    <script src="../../assets/nks-runtime.js"></script>
+  <script src="../../assets/api-client.js"></script>
+  <script src="../../assets/llm-config.js"></script>
   <script src="../../assets/llm.js"></script>
   <script src="../../assets/mock-data.js"></script>
   <script src="../../assets/state.js"></script>

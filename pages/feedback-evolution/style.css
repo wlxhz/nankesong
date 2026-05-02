@@ -40,9 +40,17 @@
 
     .evolution-flow {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--sp-3);
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1.05fr) 40px minmax(0, 1.05fr) 40px minmax(0, 1fr);
+      gap: var(--sp-2);
+      align-items: stretch;
+    }
+    @media (max-width: 1100px) {
+      .evolution-flow {
+        grid-template-columns: 1fr;
+      }
+      .evolution-flow .flow-arrow {
+        display: none;
+      }
     }
 
     .flow-card {
@@ -50,6 +58,7 @@
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       background: var(--surface);
+      min-width: 0;
     }
 
     .flow-card-title {

@@ -29,14 +29,14 @@
     <div class="links"><a href="./pages/landing/index.html">官网</a></div>
   </nav>
   <div class="wrap">
-    <h1>静态演示包</h1>
-    <p class="lead">从登录进入完整链路，或直接打开工作台 Demo。若调用大模型接口失败，请用本地 HTTP 服务打开（避免 file:// 限制）。</p>
+    <h1>企捏捏</h1>
+    <p class="lead">用 <code>启动.bat</code> 会从本机启动后端并打开本页（同源 <code>/api</code>）。若你是直接双击本 HTML，则为静态预览，登录与保存不会进数据库。</p>
     <div class="actions">
       <a class="nks-btn primary lg" href="./pages/login/index.html">登录 / 注册</a>
       <a class="nks-btn lg" href="./pages/product-demo-hub/index.html">工作台 Demo</a>
       <a class="nks-btn lg" href="./pages/landing/index.html">产品介绍页</a>
     </div>
-    <p class="hint">本地预览示例：<code>python -m http.server 8080</code> 后访问 <code>http://127.0.0.1:8080/app.html</code></p>
+    <p class="hint">手动启动：<code>cd backend</code> 后 <code>python -m uvicorn app.main:app --host 127.0.0.1 --port 8010</code>（默认 8010，避免与占用 8000 的程序冲突）。端口占用时可在运行 <code>启动.bat</code> 前执行 <code>set NKS_PORT=8020</code>。</p>
   </div>
 </body>
 </html>

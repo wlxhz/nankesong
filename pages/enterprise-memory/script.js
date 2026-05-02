@@ -60,8 +60,19 @@ NKS.mountTopbar({ user: "张小北" });
     if (rw) rw.textContent = data.workspace_name || "";
     document.getElementById("context-hint").textContent = "确认企业身份证后，系统将自动进行需求归类和岗位判断";
 
-    document.getElementById("confirm-identity").addEventListener("click", function () {
+    document.getElementById("confirm-identity").addEventListener("click", async function () {
       const message = document.getElementById("identity-message");
+      var tok0 = "";
+      try {
+        tok0 = localStorage.getItem("nks_token") || "";
+      } catch (e0) {}
+      if (window.NKS_API && !window.NKS_API._config.USE_MOCK && tok0) {
+        var r = await window.NKS_API.confirmEnterpriseIdentity({});
+        if (r.code !== 0) {
+          NKS.toast(r.message || "确认失败", "error");
+          return;
+        }
+      }
       message.textContent = "企业身份证已确认";
       NKS.toast("企业身份证已确认", "success");
     });
@@ -114,16 +125,26 @@ NKS.mountTopbar({ user: "张小北" });
       const status = document.getElementById("diagnosis-status");
       const rawDemand = demandText.value.trim() || demand.sample_text || "";
       status.textContent = "正在保存需求材料并运行需求诊断...";
-      try {
-        NKS.setState({ demand: { raw_demand: rawDemand } });
-        status.textContent = "诊断完成，正在进入路由与骨架页...";
-        NKS.toast("需求诊断完成", "success");
-        window.setTimeout(function () {
-          window.location.href = "../demand-diagnosis/index.html";
-        }, 520);
-      } catch (error) {
-        status.textContent = "诊断失败，请重试";
-        NKS.toast(error.message || "诊断失败，请重试", "error");
-        restore("开始需求诊断");
-      }
+      (async function () {
+        try {
+          NKS.setState({ demand: { raw_demand: rawDemand } });
+          var tok1 = "";
+          try {
+            tok1 = localStorage.getItem("nks_token") || "";
+          } catch (e1) {}
+          if (window.NKS_API && !window.NKS_API._config.USE_MOCK && tok1) {
+            var ur = await window.NKS_API.uploadDemandMaterial({ text: rawDemand });
+            if (ur.code !== 0) throw new Error(ur.message || "upload failed");
+          }
+          status.textContent = "诊断完成，正在进入路由与骨架页...";
+          NKS.toast("需求诊断完成", "success");
+          window.setTimeout(function () {
+            window.location.href = "../demand-diagnosis/index.html";
+          }, 520);
+        } catch (error) {
+          status.textContent = "诊断失败，请重试";
+          NKS.toast((error && error.message) || "诊断失败，请重试", "error");
+          restore("开始需求诊断");
+        }
+      })();
     });
